@@ -53,10 +53,15 @@ export function registrable(host: string): string {
 }
 
 export function matchHtmlFingerprint(html: string, fps: Fingerprint[]): Fingerprint | null {
-  const text = visibleText(html);
-  if (text.length >= SHORT_PAGE_CHARS) return null;
+  const htmlFps = fps.filter((f) => f.kind === "html");
+  // 1. Titre de la page : fiable quelle que soit la longueur (pages d'attente OVH très bavardes).
+  const title = (pageTitle(html) ?? "").toLowerCase();
+  const byTitle = title ? htmlFps.find((f) => title.includes(f.pattern.toLowerCase())) : undefined;
+  if (byTitle) return byTitle;
+  // 2. Corps de la page : seulement si le texte visible est court (évite les faux positifs).
+  if (visibleText(html).length >= SHORT_PAGE_CHARS) return null;
   const hay = html.toLowerCase();
-  return fps.find((f) => f.kind === "html" && hay.includes(f.pattern.toLowerCase())) ?? null;
+  return htmlFps.find((f) => hay.includes(f.pattern.toLowerCase())) ?? null;
 }
 
 export function matchRedirectHost(host: string, fps: Fingerprint[]): Fingerprint | null {

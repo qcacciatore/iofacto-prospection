@@ -8,9 +8,9 @@ const MAX_ATTEMPTS = 3;
 const DELAY_MS = 250; // ~4 req/s, sous la limite publique de 7 req/s
 
 Deno.serve(async (req) => {
-  const denied = authorizeCron(req);
-  if (denied) return denied;
   const db = serviceClient();
+  const denied = await authorizeCron(req, db);
+  if (denied) return denied;
   const s = await loadSettings(db);
   const settings = {
     threshold: Number(s.match_threshold),

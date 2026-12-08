@@ -8,9 +8,9 @@ const MAX_ATTEMPTS = 3;
 const RDAP_DELAY_MS = 1000; // politesse envers le RDAP Afnic
 
 Deno.serve(async (req) => {
-  const denied = authorizeCron(req);
-  if (denied) return denied;
   const db = serviceClient();
+  const denied = await authorizeCron(req, db);
+  if (denied) return denied;
   const s = await loadSettings(db);
 
   const { data: batch, error } = await db.rpc("claim_leads_for_contact", { p_limit: s.contact_batch_size });

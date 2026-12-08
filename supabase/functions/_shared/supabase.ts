@@ -2,28 +2,27 @@ import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 export function serviceClient(): SupabaseClient {
   const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !key) throw new Error("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY manquants");
+  // Nouvelles clés (sb_secret_…) si disponibles, sinon clé service_role historique.
+  let key: string | undefined;
+  try {
+    key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default;
+  } catch { /* ignore */ }
+  key ??= Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) throw new Error("SUPABASE_URL / clé secrète manquantes");
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
-/** Comparaison à temps constant. */
-function safeEqual(a: string, b: string): boolean {
-  const ea = new TextEncoder().encode(a);
-  const eb = new TextEncoder().encode(b);
-  let diff = ea.length ^ eb.length;
-  for (let i = 0; i < Math.max(ea.length, eb.length); i++) diff |= (ea[i] ?? 0) ^ (eb[i] ?? 0);
-  return diff === 0;
-}
-
-/** Les étapes du pipeline ne sont appelables que par pg_cron (en-tête x-cron-secret). */
-export function authorizeCron(req: Request): Response | null {
-  const expected = Deno.env.get("CRON_SECRET");
-  const got = req.headers.get("x-cron-secret") ?? "";
-  if (!expected || expected.length < 32 || !safeEqual(got, expected)) {
-    return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401 });
-  }
+/**
+ * Les étapes du pipeline ne sont appelables que par pg_cron : l'en-tête
+ * x-cron-secret est comparé (en base, à temps constant) au secret généré
+ * dans Supabase Vault. Aucun secret à recopier à la main.
+ */
+export async function authorizeCron(req: Request, db: SupabaseClient): Promise<Response | null> {
   if (req.method !== "POST") return new Response("method not allowed", { status: 405 });
+  const got = req.headers.get("x-cron-secret") ?? "";
+  if (got.length < 32) return json({ error: "unauthorized" }, 401);
+  const { data, error } = await db.rpc("verify_cron_secret", { p_secret: got });
+  if (error || data !== true) return json({ error: "unauthorized" }, 401);
   return null;
 }
 

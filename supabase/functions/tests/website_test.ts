@@ -106,3 +106,9 @@ Deno.test("null MX (RFC 7505) n'est pas un MX utilisable", async () => {
   const r = await checkWebsite("x.fr", { resolver: resolver([], ["."]), fetchFn: fakeFetch({}).fn, fingerprints: FPS });
   assertEquals(r.hasMx, false);
 });
+
+Deno.test("empreinte dans le <title> : parked même si la page est longue", async () => {
+  const body = longText.replace("<html>", "<html><head><title>Coming soon</title></head>");
+  const r = await checkWebsite("x.fr", { resolver: resolver(["1.2.3.4"]), fetchFn: fakeFetch({ "http://x.fr/": { status: 200, body } }).fn, fingerprints: FPS });
+  assertEquals(r.status, "parked");
+});

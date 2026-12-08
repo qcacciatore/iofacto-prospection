@@ -8,9 +8,9 @@ const CONCURRENCY = 10;
 const MAX_ATTEMPTS = 3;
 
 Deno.serve(async (req) => {
-  const denied = authorizeCron(req);
-  if (denied) return denied;
   const db = serviceClient();
+  const denied = await authorizeCron(req, db);
+  if (denied) return denied;
   const settings = await loadSettings(db);
 
   const { data: fps, error: fpErr } = await db.from("parking_fingerprints")

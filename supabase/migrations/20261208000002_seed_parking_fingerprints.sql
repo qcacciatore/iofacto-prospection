@@ -39,5 +39,7 @@ insert into public.parking_fingerprints (provider, kind, pattern, note) values
   ('generic',     'html',          'index of /',                 'listing de répertoire vide'),
   ('generic',     'html',          'coming soon',                null),
   ('generic',     'html',          'under construction',         null),
-  ('generic',     'html',          'bientôt disponible',         null)
+  ('generic',     'html',          'bientôt disponible',         null),
+  ('generic',     'html',          'domain for sale',            'vu en phase 1 (Dovendi)'),
+  ('one.com',     'html',          'hosted by one.com',          'vu en phase 1')
 on conflict (kind, pattern) do nothing;

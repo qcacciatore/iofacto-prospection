@@ -22,12 +22,10 @@ cd supabase/functions && deno test --allow-read tests/
 PGHOST=... PGPORT=... supabase/tests/run_sql_tests.sh   # Postgres 15+ jetable
 ```
 
-## Déploiement (projet xupgqryjoxvknravorwc)
-1. Appliquer `supabase/migrations/*` dans l'ordre (la 003 en dernier, après l'étape 3).
-2. Déployer les 4 fonctions avec `verify_jwt = false` : elles s'authentifient elles-mêmes via l'en-tête `x-cron-secret`.
-3. Secrets :
-   - fonctions : `CRON_SECRET` (au moins 32 caractères aléatoires) ;
-   - Vault (SQL editor) : `select vault.create_secret('https://xupgqryjoxvknravorwc.supabase.co','project_url');`
-     et `select vault.create_secret('<même CRON_SECRET>','cron_secret');`
-4. Créer l'utilisateur admin (Auth), puis `insert into admin_users (user_id, email) values ('<uuid>', '<email>');`
-5. Back-office : copier `backoffice/.env.example` vers `.env.local`, puis `npm i && npm run dev`.
+## Déploiement (projet xupgqryjoxvknravorwc) — fait le 08/12/2026
+1. Migrations 001, 002, puis 003 (pg_cron/pg_net, secret généré dans Vault).
+2. Les 4 fonctions sont déployées avec `verify_jwt = false` : elles exigent l'en-tête `x-cron-secret`,
+   vérifié en base par `verify_cron_secret()` contre le secret Vault. Aucun secret n'est à saisir à la main.
+3. Reste à faire : créer l'utilisateur admin (Auth), puis
+   `insert into admin_users (user_id, email) values ('<uuid>', '<email>');`
+4. Back-office : copier `backoffice/.env.example` vers `.env.local`, puis lancer `npm i && npm run dev`.

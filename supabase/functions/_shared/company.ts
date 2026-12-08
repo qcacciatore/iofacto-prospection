@@ -30,7 +30,7 @@ export function compact(name: string): string {
   return nameTokens(name).join("");
 }
 
-/** « mon-entreprise.fr » -> « mon entreprise » (IDN décodé : xn--crpes-bva.fr -> « crêpes »). */
+/** « mon-entreprise.fr » -> « mon entreprise » (IDN décodé : xn--crpes-isa.fr -> « crêpes »). */
 export function domainToQuery(domain: string): string {
   const label = domainToUnicode(domain.toLowerCase()).replace(/\.fr$/, "");
   return label.replace(/-+/g, " ").trim();

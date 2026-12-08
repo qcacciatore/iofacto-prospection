@@ -7,9 +7,9 @@ import { audit, authorizeCron, json, serviceClient } from "../_shared/supabase.t
 const CHUNK = 1000;
 
 Deno.serve(async (req) => {
-  const denied = authorizeCron(req);
-  if (denied) return denied;
   const db = serviceClient();
+  const denied = await authorizeCron(req, db);
+  if (denied) return denied;
   const report: Record<string, unknown>[] = [];
 
   for (let back = AFNIC_RETENTION_DAYS - 1; back >= 1; back--) {
