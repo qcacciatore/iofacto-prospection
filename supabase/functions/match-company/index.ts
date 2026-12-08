@@ -1,0 +1,51 @@
+// Étape 3 : rattachement SIREN via l'API Recherche d'entreprises.
+import { pickCompany, searchCompanies } from "../_shared/company.ts";
+import { domainToQuery } from "../_shared/company.ts";
+import { sleep } from "../_shared/http.ts";
+import { authorizeCron, json, loadSettings, serviceClient } from "../_shared/supabase.ts";
+
+const MAX_ATTEMPTS = 3;
+const DELAY_MS = 250; // ~4 req/s, sous la limite publique de 7 req/s
+
+Deno.serve(async (req) => {
+  const denied = authorizeCron(req);
+  if (denied) return denied;
+  const db = serviceClient();
+  const s = await loadSettings(db);
+  const settings = {
+    threshold: Number(s.match_threshold),
+    ambiguityMargin: Number(s.match_ambiguity_margin),
+    recentMonths: s.recent_company_months,
+    excludeEiWithoutTradeName: s.exclude_ei_without_trade_name,
+  };
+
+  const { data: batch, error } = await db.rpc("claim_domains_for_match", { p_limit: s.match_batch_size });
+  if (error) return json({ error: error.message }, 500);
+
+  const counts: Record<string, number> = {};
+  for (const d of (batch ?? []) as { domain: string; registered_at: string; match_attempts: number }[]) {
+    let row: Record<string, unknown>;
+    try {
+      const results = await searchCompanies(domainToQuery(d.domain));
+      const out = pickCompany(d.domain, results, settings, new Date(d.registered_at + "T00:00:00Z"));
+      row = out.ok
+        ? { domain: d.domain, status: "new", ...out.lead, match_detail: out.detail }
+        : { domain: d.domain, status: "rejected", reject_reason: out.reason, match_detail: out.detail };
+      counts[out.ok ? "matched" : out.reason] = (counts[out.ok ? "matched" : out.reason] ?? 0) + 1;
+    } catch (e) {
+      // erreur API : on réessaiera (bail), puis on abandonne sans créer de lead
+      counts.api_error = (counts.api_error ?? 0) + 1;
+      if (d.match_attempts >= MAX_ATTEMPTS) {
+        row = { domain: d.domain, status: "rejected", reject_reason: "match_api_error", match_detail: { error: (e as Error).message } };
+      } else {
+        await sleep(DELAY_MS);
+        continue;
+      }
+    }
+    // unique(domain) : un second passage concurrent échoue proprement
+    const { error: insErr } = await db.from("leads").insert(row);
+    if (insErr && !insErr.message.includes("duplicate")) console.error(d.domain, insErr.message);
+    await sleep(DELAY_MS);
+  }
+  return json({ ok: true, processed: batch?.length ?? 0, counts });
+});
