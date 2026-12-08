@@ -179,12 +179,12 @@ create table public.admin_users (
 
 -- Normalisation + hash SHA-256 pour la liste d'opposition (R6).
 create or replace function public.normalize_email(p text)
-returns text language sql immutable as $$
+returns text language sql immutable set search_path = '' as $$
   select lower(btrim(p))
 $$;
 
 create or replace function public.normalize_domain(p text)
-returns text language sql immutable as $$
+returns text language sql immutable set search_path = '' as $$
   select rtrim(lower(btrim(p)), '.')
 $$;
 
@@ -239,7 +239,7 @@ $$;
 -- Seule la purge de rétention (R9) peut supprimer, via le flag de session
 -- 'iofacto.purge' positionné uniquement par public.run_retention_purge().
 create or replace function public.audit_log_guard()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = '' as $$
 begin
   if tg_op = 'DELETE' and current_setting('iofacto.purge', true) = 'on' then
     return old;
@@ -256,7 +256,7 @@ create trigger audit_log_no_truncate before truncate on public.audit_log
 
 -- --- suppression_list : jamais purgée (R6) ------------------------------------
 create or replace function public.suppression_list_guard()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = '' as $$
 begin
   raise exception 'suppression_list ne peut être ni modifiée ni purgée (R6)';
 end $$;
@@ -388,7 +388,7 @@ create trigger sends_guard before insert on public.sends
   for each row execute function public.sends_guard();
 
 create or replace function public.sends_immutable()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = '' as $$
 begin
   if tg_op = 'UPDATE' and new.lead_id = old.lead_id and new.domain = old.domain
      and new.sent_at = old.sent_at then
