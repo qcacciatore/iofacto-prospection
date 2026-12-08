@@ -1,6 +1,5 @@
 // Étape 3 : rattachement SIREN via l'API Recherche d'entreprises.
-import { pickCompany, searchCompanies } from "../_shared/company.ts";
-import { domainToQuery } from "../_shared/company.ts";
+import { pickCompany, searchCandidates } from "../_shared/company.ts";
 import { sleep } from "../_shared/http.ts";
 import { authorizeCron, json, loadSettings, serviceClient } from "../_shared/supabase.ts";
 
@@ -26,8 +25,9 @@ Deno.serve(async (req) => {
   for (const d of (batch ?? []) as { domain: string; registered_at: string; match_attempts: number }[]) {
     let row: Record<string, unknown>;
     try {
-      const results = await searchCompanies(domainToQuery(d.domain));
-      const out = pickCompany(d.domain, results, settings, new Date(d.registered_at + "T00:00:00Z"));
+      const { results, queries } = await searchCandidates(d.domain);
+      const picked = pickCompany(d.domain, results, settings, new Date(d.registered_at + "T00:00:00Z"));
+      const out = { ...picked, detail: { ...picked.detail, queries } } as typeof picked;
       row = out.ok
         ? { domain: d.domain, status: "new", ...out.lead, match_detail: out.detail }
         : { domain: d.domain, status: "rejected", reject_reason: out.reason, match_detail: out.detail };

@@ -116,3 +116,8 @@ Deno.test("nom trop générique (court / numérique) -> rejet", () => {
   assertEquals((pickCompany("12.fr", [], S, REF) as { reason: string }).reason, "name_too_generic");
   assertEquals((pickCompany("123456.fr", [], S, REF) as { reason: string }).reason, "name_too_generic");
 });
+
+Deno.test("forme juridique collée au nom de domaine", () => {
+  const r = pickCompany("abrialsarl.fr", [co({ siren: "123456789", nom_raison_sociale: "ABRIAL" })], S, REF);
+  assert(r.ok);
+});

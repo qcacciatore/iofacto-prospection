@@ -2,6 +2,7 @@
 // Recherche d'entreprises (https://recherche-entreprises.api.gouv.fr).
 import { domainToUnicode } from "node:url";
 import { FetchFn, sleep, USER_AGENT } from "./http.ts";
+import { searchQueries, stripGluedLegalForm } from "./segment.ts";
 
 export const RECHERCHE_ENTREPRISES_URL = "https://recherche-entreprises.api.gouv.fr/search";
 
@@ -183,8 +184,9 @@ export interface ScoredCandidate {
 /** score = 0,85 × similarité + 0,10 si créée depuis < N mois + 0,05 si active */
 export function scoreCandidate(query: string, c: ApiCompany, s: MatchSettings, refDate: Date): ScoredCandidate {
   let best = { sim: 0, name: null as string | null, field: null as string | null };
+  const stripped = stripGluedLegalForm(query);
   for (const { name, field } of comparableNames(c, s)) {
-    const sim = nameSimilarity(query, name);
+    const sim = Math.max(nameSimilarity(query, name), nameSimilarity(stripped, name));
     if (sim > best.sim) best = { sim, name, field };
   }
   const recent = !!c.date_creation && monthsBetween(c.date_creation, refDate) < s.recentMonths &&
@@ -286,4 +288,25 @@ export async function searchCompanies(query: string, fetchFn: FetchFn = fetch): 
     }
   }
   throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
+/**
+ * Interroge l'API avec les variantes de requête (mots séparés, sans forme
+ * juridique…) et fusionne les candidats par SIREN. S'arrête dès qu'une requête
+ * renvoie des résultats exploitables.
+ */
+export async function searchCandidates(
+  domain: string,
+  fetchFn: FetchFn = fetch,
+  delayMs = 250,
+): Promise<{ results: ApiCompany[]; queries: string[] }> {
+  const bySiren = new Map<string, ApiCompany>();
+  const used: string[] = [];
+  for (const q of searchQueries(domainToQuery(domain))) {
+    used.push(q);
+    for (const c of await searchCompanies(q, fetchFn)) if (!bySiren.has(c.siren)) bySiren.set(c.siren, c);
+    if (bySiren.size > 0) break;
+    await sleep(delayMs);
+  }
+  return { results: [...bySiren.values()], queries: used };
 }

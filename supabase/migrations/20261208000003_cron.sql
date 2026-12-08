@@ -62,3 +62,4 @@ select cron.schedule('iofacto-check-website',    '*/2 * * * *',    $$select publ
 select cron.schedule('iofacto-match-company',    '1-59/2 * * * *', $$select public.invoke_pipeline_step('match-company')$$);
 select cron.schedule('iofacto-find-contact',     '*/5 * * * *',    $$select public.invoke_pipeline_step('find-contact')$$);
 select cron.schedule('iofacto-retention-purge',  '17 3 * * *',     $$select public.run_retention_purge()$$);
+update public.settings set check_batch_size = 100, updated_at = now(); -- rattrapage du stock initial
