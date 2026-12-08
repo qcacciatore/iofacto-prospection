@@ -77,6 +77,7 @@ Deno.test("entreprise fermée, non diffusible, opposée, publique -> rejet", () 
   assertEquals(reason(co({ ...n, activite_principale: "68.10Z" })), "immobilier");
   assertEquals(reason(co({ ...n, nature_juridique: "2110", activite_principale: "68.20A" })), "immobilier");
   assertEquals(reason(co({ ...n, activite_principale: "43.34Z" })), "ok");
+  assertEquals(reason(co({ ...n, activite_principale: "68.31Z" })), "ok"); // agence immobilière conservée
 });
 
 Deno.test("entreprise fermée avec nom identique et récente -> company_closed", () => {

@@ -128,9 +128,13 @@ export function isSci(c: ApiCompany): boolean {
   return /^654[0-4]$/.test(c.nature_juridique ?? "");
 }
 
-/** Activités immobilières : division NAF 68 (marchands de biens, location, agences, gestion). */
+/**
+ * Activités immobilières : division NAF 68 (marchands de biens, location, gestion),
+ * SAUF les agences immobilières (68.31Z), conservées comme prospects.
+ */
 export function isRealEstate(c: ApiCompany): boolean {
-  return /^68\./.test(c.activite_principale ?? "");
+  const naf = c.activite_principale ?? "";
+  return /^68\./.test(naf) && naf !== "68.31Z";
 }
 
 export function isEntrepreneurIndividuel(c: ApiCompany): boolean {
