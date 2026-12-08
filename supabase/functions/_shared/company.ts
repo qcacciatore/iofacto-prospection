@@ -15,7 +15,7 @@ const LEGAL_FORMS = new Set([
 ]);
 
 export function stripAccents(s: string): string {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
 /** Tokens normalisés d'un nom (minuscules, sans accents ni formes juridiques). */
@@ -98,6 +98,8 @@ export interface MatchSettings {
   ambiguityMargin: number;
   recentMonths: number;
   excludeEiWithoutTradeName: boolean;
+  excludeAssociations: boolean;
+  excludeSci: boolean;
 }
 
 export type MatchOutcome =
@@ -114,6 +116,16 @@ export type MatchOutcome =
     detail: Record<string, unknown>;
   }
   | { ok: false; reason: string; detail: Record<string, unknown> };
+
+/** Catégorie juridique 92xx (association loi 1901 et assimilées) ou flag API. */
+export function isAssociation(c: ApiCompany): boolean {
+  return c.complements?.est_association === true || /^92/.test(c.nature_juridique ?? "");
+}
+
+/** Sociétés civiles immobilières : catégories juridiques 6540 à 6544. */
+export function isSci(c: ApiCompany): boolean {
+  return /^654[0-4]$/.test(c.nature_juridique ?? "");
+}
 
 export function isEntrepreneurIndividuel(c: ApiCompany): boolean {
   return c.complements?.est_entrepreneur_individuel === true || c.nature_juridique === "1000";
@@ -235,6 +247,8 @@ export function pickCompany(
   if (c.complements?.est_administration || c.complements?.collectivite_territoriale) {
     return { ok: false, reason: "public_entity", detail };
   }
+  if (s.excludeAssociations && isAssociation(c)) return { ok: false, reason: "association", detail };
+  if (s.excludeSci && isSci(c)) return { ok: false, reason: "sci", detail };
   if (isEntrepreneurIndividuel(c) && s.excludeEiWithoutTradeName && distinctTradeNames(c).length === 0) {
     return { ok: false, reason: "ei_without_trade_name", detail };
   }

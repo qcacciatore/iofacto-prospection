@@ -16,6 +16,8 @@ Deno.serve(async (req) => {
     ambiguityMargin: Number(s.match_ambiguity_margin),
     recentMonths: s.recent_company_months,
     excludeEiWithoutTradeName: s.exclude_ei_without_trade_name,
+    excludeAssociations: s.exclude_associations,
+    excludeSci: s.exclude_sci,
   };
 
   const { data: batch, error } = await db.rpc("claim_domains_for_match", { p_limit: s.match_batch_size });
