@@ -18,6 +18,7 @@ Deno.serve(async (req) => {
     excludeEiWithoutTradeName: s.exclude_ei_without_trade_name,
     excludeAssociations: s.exclude_associations,
     excludeSci: s.exclude_sci,
+    excludeRealEstate: s.exclude_real_estate,
   };
 
   const { data: batch, error } = await db.rpc("claim_domains_for_match", { p_limit: s.match_batch_size });

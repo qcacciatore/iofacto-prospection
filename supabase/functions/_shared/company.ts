@@ -100,6 +100,7 @@ export interface MatchSettings {
   excludeEiWithoutTradeName: boolean;
   excludeAssociations: boolean;
   excludeSci: boolean;
+  excludeRealEstate: boolean;
 }
 
 export type MatchOutcome =
@@ -125,6 +126,11 @@ export function isAssociation(c: ApiCompany): boolean {
 /** Sociétés civiles immobilières : catégories juridiques 6540 à 6544. */
 export function isSci(c: ApiCompany): boolean {
   return /^654[0-4]$/.test(c.nature_juridique ?? "");
+}
+
+/** Activités immobilières : division NAF 68 (marchands de biens, location, agences, gestion). */
+export function isRealEstate(c: ApiCompany): boolean {
+  return /^68\./.test(c.activite_principale ?? "");
 }
 
 export function isEntrepreneurIndividuel(c: ApiCompany): boolean {
@@ -249,6 +255,7 @@ export function pickCompany(
   }
   if (s.excludeAssociations && isAssociation(c)) return { ok: false, reason: "association", detail };
   if (s.excludeSci && isSci(c)) return { ok: false, reason: "sci", detail };
+  if (s.excludeRealEstate && isRealEstate(c)) return { ok: false, reason: "immobilier", detail };
   if (isEntrepreneurIndividuel(c) && s.excludeEiWithoutTradeName && distinctTradeNames(c).length === 0) {
     return { ok: false, reason: "ei_without_trade_name", detail };
   }

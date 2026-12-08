@@ -50,6 +50,7 @@ export async function loadSettings(db: SupabaseClient) {
     exclude_ei_without_trade_name: boolean;
     exclude_associations: boolean;
     exclude_sci: boolean;
+    exclude_real_estate: boolean;
     check_batch_size: number;
     match_batch_size: number;
     contact_batch_size: number;

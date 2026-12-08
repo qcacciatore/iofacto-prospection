@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { ApiCompany, distinctTradeNames, domainToQuery, MatchSettings, nameSimilarity, pickCompany } from "../_shared/company.ts";
 
-const S: MatchSettings = { threshold: 0.85, ambiguityMargin: 0.05, recentMonths: 12, excludeEiWithoutTradeName: true, excludeAssociations: true, excludeSci: true };
+const S: MatchSettings = { threshold: 0.85, ambiguityMargin: 0.05, recentMonths: 12, excludeEiWithoutTradeName: true, excludeAssociations: true, excludeSci: true, excludeRealEstate: true };
 const REF = new Date("2026-12-07T00:00:00Z");
 
 function co(p: Partial<ApiCompany> & { siren: string; nom_raison_sociale: string | null }): ApiCompany {
@@ -74,6 +74,9 @@ Deno.test("entreprise fermée, non diffusible, opposée, publique -> rejet", () 
   assertEquals(reason(co({ ...n, complements: { est_association: true } })), "association");
   assertEquals(reason(co({ ...n, nature_juridique: "6540" })), "sci");
   assertEquals(reason(co({ ...n, nature_juridique: "5710" })), "ok");
+  assertEquals(reason(co({ ...n, activite_principale: "68.10Z" })), "immobilier");
+  assertEquals(reason(co({ ...n, nature_juridique: "2110", activite_principale: "68.20A" })), "immobilier");
+  assertEquals(reason(co({ ...n, activite_principale: "43.34Z" })), "ok");
 });
 
 Deno.test("entreprise fermée avec nom identique et récente -> company_closed", () => {
