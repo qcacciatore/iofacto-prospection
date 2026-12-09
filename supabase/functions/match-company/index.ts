@@ -3,8 +3,10 @@ import { pickCompany, searchCandidates } from "../_shared/company.ts";
 import { sleep } from "../_shared/http.ts";
 import { authorizeCron, json, loadSettings, serviceClient } from "../_shared/supabase.ts";
 
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS = 5; // doit rester aligné sur claim_domains_for_match
 const DELAY_MS = 250; // ~4 req/s, sous la limite publique de 7 req/s
+// L'appel pg_net coupe à 150 s : on s'arrête bien avant et on rend les domaines non traités.
+const TIME_BUDGET_MS = 50_000; // + pire cas d'un domaine (3 requêtes × 3 essais × 8 s + attentes) ≈ 95 s < 150 s
 
 Deno.serve(async (req) => {
   const db = serviceClient();
@@ -24,8 +26,13 @@ Deno.serve(async (req) => {
   const { data: batch, error } = await db.rpc("claim_domains_for_match", { p_limit: s.match_batch_size });
   if (error) return json({ error: error.message }, 500);
 
+  const started = Date.now();
   const counts: Record<string, number> = {};
-  for (const d of (batch ?? []) as { domain: string; registered_at: string; match_attempts: number }[]) {
+  const items = (batch ?? []) as { domain: string; registered_at: string; match_attempts: number }[];
+  let done = 0;
+  for (const d of items) {
+    if (Date.now() - started > TIME_BUDGET_MS) break;
+    done++;
     let row: Record<string, unknown>;
     try {
       const { results, queries } = await searchCandidates(d.domain);
@@ -50,5 +57,10 @@ Deno.serve(async (req) => {
     if (insErr && !insErr.message.includes("duplicate")) console.error(d.domain, insErr.message);
     await sleep(DELAY_MS);
   }
-  return json({ ok: true, processed: batch?.length ?? 0, counts });
+  const leftover = items.slice(done).map((d) => d.domain);
+  if (leftover.length) {
+    const { error: relErr } = await db.rpc("release_domains_for_match", { p_domains: leftover });
+    if (relErr) console.error("release", relErr.message);
+  }
+  return json({ ok: true, claimed: items.length, processed: done, released: leftover.length, counts });
 });

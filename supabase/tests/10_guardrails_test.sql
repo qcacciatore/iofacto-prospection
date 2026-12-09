@@ -203,6 +203,18 @@ do $$ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
+-- T15 : rattachement — un domaine rendu (budget temps) est repris sans perdre de tentative
+update domains set site_status = 'no_site', checked_at = now() where domain in ('a1.fr', 'a2.fr');
+do $$ begin
+  if (select count(*) from claim_domains_for_match(10)) <> 2 then raise exception 'claim match attendu: 2'; end if;
+  perform release_domains_for_match(array['a2.fr']);
+  if (select match_attempts from domains where domain = 'a2.fr') <> 0 then raise exception 'tentative non rendue'; end if;
+  if (select array_agg(domain) from claim_domains_for_match(10)) <> array['a2.fr'] then raise exception 'a2 doit être repris immédiatement'; end if;
+  update domains set match_attempts = 5, match_claimed_at = null where domain = 'a1.fr';
+  if exists (select 1 from claim_domains_for_match(10) where domain = 'a1.fr') then raise exception '5 tentatives : abandon attendu'; end if;
+end $$;
+
+-- ---------------------------------------------------------------------------
 -- T14 : RLS — anon ne lit rien, un authentifié non admin ne voit rien
 set role anon;
 select pg_temp.expect_error($$select * from leads$$, 'permission denied');

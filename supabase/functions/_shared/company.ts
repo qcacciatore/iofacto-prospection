@@ -292,11 +292,11 @@ export async function searchCompanies(query: string, fetchFn: FetchFn = fetch): 
   url.searchParams.set("per_page", "10");
   url.searchParams.set("page", "1");
   let lastError: unknown;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const res = await fetchFn(url, {
         headers: { "user-agent": USER_AGENT, accept: "application/json" },
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(8000),
       });
       if (res.status === 429 || res.status >= 500) {
         await res.body?.cancel();

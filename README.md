@@ -29,3 +29,19 @@ PGHOST=... PGPORT=... supabase/tests/run_sql_tests.sh   # Postgres 15+ jetable
 3. Reste à faire : créer l'utilisateur admin (Auth), puis
    `insert into admin_users (user_id, email) values ('<uuid>', '<email>');`
 4. Back-office : copier `backoffice/.env.example` vers `.env.local`, puis lancer `npm i && npm run dev`.
+
+## Bilan quotidien par email (`daily-report`, 7 h 40 UTC)
+
+Chiffres agrégés des 24 dernières heures (aucune donnée de contact) + alertes :
+pas de fichier Afnic ingéré, tâches planifiées en échec, appels hors délai (> 20),
+domaines abandonnés par l'API entreprises (> 5), domaines non testés depuis 24 h,
+domaines bloqués au rattachement. Chaque bilan est aussi consigné dans `audit_log`
+(`daily_report`), même quand l'envoi n'est pas configuré.
+
+Secrets à créer dans Supabase (Edge Functions → Secrets) :
+
+| Secret | Rôle |
+|---|---|
+| `ALERT_EMAIL_TO` | destinataire du bilan |
+| `RESEND_API_KEY` **ou** `BREVO_API_KEY` | service d'envoi |
+| `ALERT_EMAIL_FROM` | expéditeur (obligatoire avec Brevo ; avec Resend, `onboarding@resend.dev` par défaut, qui n'écrit qu'à l'adresse du compte Resend) |
