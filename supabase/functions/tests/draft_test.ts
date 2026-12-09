@@ -66,11 +66,10 @@ Deno.test("validation : JSON incomplet ou non objet refusé", () => {
   assertFalse(validateLlmOutput({ accroche: good.accroche }, lead.domain).ok);
 });
 
-Deno.test("template : source des données (R4), accroche, offre, CTA, non-relance ; jamais de pied de message", () => {
+Deno.test("template : pas de mention de la source dans le corps, accroche, offre, CTA, non-relance ; jamais de pied de message", () => {
   const { subject, core } = renderDraft(lead, good, "Offre plomberie : site avec devis en ligne et zone d'intervention.", sender);
   assertEquals(subject, "Un site internet pour plomberie-martin.fr ?");
-  assertStringIncludes(core, "Afnic");
-  assertStringIncludes(core, "SIRENE");
+  assertFalse(/afnic|sirene/i.test(core));
   assertStringIncludes(core, good.accroche);
   assertStringIncludes(core, "Offre plomberie");
   assertStringIncludes(core, "réserver un échange de 20 minutes en visio : https://cal.com/iofacto/visio");

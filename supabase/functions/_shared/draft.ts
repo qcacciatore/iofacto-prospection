@@ -98,14 +98,12 @@ export function formatCompanyName(name: string | null, domain: string): string {
   return n || domain;
 }
 
-/** Template fixe : intro (avec la source des données, R4) + accroche + offre + CTA + non-relance + signature. */
+/** Template fixe : intro (la source des données est sur la page liée en pied de message) + accroche + offre + CTA + non-relance + signature. */
 export function renderDraft(lead: DraftLead, llm: LlmDraft, offer: string, sender: Sender): { subject: string; core: string } {
   const company = formatCompanyName(lead.company_name, lead.domain);
   const core = [
     "Bonjour,",
-    `Je vous contacte au sujet du nom de domaine ${lead.domain}, enregistré récemment par ${company} et qui n'affiche pas encore de site. ` +
-      "J'ai eu connaissance de ces informations par les données publiques de l'Afnic (liste des nouveaux noms de domaine, open data) " +
-      "et du répertoire SIRENE de l'INSEE.",
+    `Je vous contacte au sujet du nom de domaine ${lead.domain}, enregistré récemment par ${company} et qui n'affiche pas encore de site.`,
     llm.accroche,
     offer.trim(),
     `Si le sujet vous intéresse, vous pouvez réserver un échange de 20 minutes en visio : ${sender.cta_url}`,
