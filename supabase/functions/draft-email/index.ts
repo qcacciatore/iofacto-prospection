@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
   if (Array.isArray(missing) && missing.length) return json({ ok: true, skipped: "identité expéditeur incomplète", missing });
 
   const { data: s, error: sErr } = await db.from("settings")
-    .select("draft_batch_size, llm_model, sender_name, sender_title, cta_url").single();
+    .select("draft_batch_size, llm_model, sender_name, sender_url, cta_url").single();
   if (sErr) return json({ error: sErr.message }, 500);
 
   const { data: batch, error } = await db.rpc("claim_leads_for_draft", { p_limit: s.draft_batch_size });
