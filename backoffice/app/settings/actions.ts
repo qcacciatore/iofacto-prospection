@@ -10,6 +10,7 @@ export async function saveSender(f: FormData) {
   if (!isAdmin) redirect("/login");
   const { error } = await sb.rpc("admin_update_sender_settings", {
     p_sender_name: s(f, "sender_name"),
+    p_sender_title: s(f, "sender_title"),
     p_sender_siren: s(f, "sender_siren"),
     p_sender_address: s(f, "sender_address"),
     p_privacy_url: s(f, "privacy_url"),

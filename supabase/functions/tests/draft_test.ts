@@ -9,7 +9,7 @@ const lead = {
   naf_label: "Travaux d'installation d'eau et de gaz en tous locaux",
   company_created_at: "2026-10-02",
 };
-const sender = { sender_name: "Prénom Nom", cta_url: "https://cal.com/iofacto/visio" };
+const sender = { sender_name: "Prénom Nom", sender_title: "Développeur web", cta_url: "https://cal.com/iofacto/visio" };
 const good = {
   secteur: "plomberie",
   accroche: "Pour une entreprise de plomberie qui démarre, un site clair permet aux particuliers de votre secteur de vous trouver et de demander un devis sans attendre un rappel.",
@@ -76,6 +76,7 @@ Deno.test("template : source des données (R4), accroche, offre, CTA, non-relanc
   assertStringIncludes(core, "https://cal.com/iofacto/visio");
   assertStringIncludes(core, "pas de relance");
   assert(core.startsWith("Bonjour,"));
+  assert(core.endsWith("Prénom Nom\nDéveloppeur web · IOfacto"));
   assert(core.length >= 200 && core.length <= 4000);
   // le pied de message et le lien de désinscription sont ajoutés par la base, pas ici
   assertFalse(/unsubscribe|SIREN \d/.test(core));

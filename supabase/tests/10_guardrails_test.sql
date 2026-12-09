@@ -322,6 +322,15 @@ do $$ declare r record; begin
   end loop;
 end $$;
 
+-- adresse postale facultative : absente du pied de message si vide, SIREN toujours présent
+update settings set sender_address = null;
+do $$ begin
+  if public.sender_settings_missing() <> '{}' then raise exception 'adresse ne doit plus être obligatoire'; end if;
+  if strpos(render_footer_text((select id from leads where domain='salon.fr')), 'IOfacto SASU · SIREN 999888777' || E'\n') = 0
+    then raise exception 'pied de message sans adresse incorrect'; end if;
+end $$;
+update settings set sender_address = '1 rue du Test, 75000 Paris';
+
 -- back-office : réservé aux admins
 select id as plombier_id from leads where domain='plombier.fr' \gset
 set role authenticated;

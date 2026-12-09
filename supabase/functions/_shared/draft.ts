@@ -19,6 +19,7 @@ export interface LlmDraft {
 
 export interface Sender {
   sender_name: string;
+  sender_title?: string | null;
   cta_url: string;
 }
 
@@ -109,7 +110,7 @@ export function renderDraft(lead: DraftLead, llm: LlmDraft, offer: string, sende
     offer.trim(),
     `Si le sujet vous intéresse, vous pouvez réserver un échange de 20 minutes en visio : ${sender.cta_url}`,
     "Ce message est unique : sans réponse de votre part, vous ne recevrez pas de relance.",
-    `${sender.sender_name.trim()}\nIOfacto`,
+    [sender.sender_name.trim(), [sender.sender_title?.trim(), "IOfacto"].filter(Boolean).join(" · ")].join("\n"),
   ].join("\n\n");
   return { subject: `Un site internet pour ${lead.domain} ?`, core };
 }
