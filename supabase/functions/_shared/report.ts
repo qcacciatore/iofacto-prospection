@@ -11,6 +11,7 @@ export interface DailyReport {
   rejects_24h: Record<string, number>;
   totals: { domains: number; qualified: number; sent: number; suppressed: number };
   backlog: { check_pending: number; match_pending: number; contact_pending: number };
+  drafts?: { generated_24h: number; failed_24h: number; pending_review: number; ready: number };
   health: { cron_failures_24h: number; http_errors_24h: number; match_api_errors_24h: number; stuck_match: number };
 }
 
@@ -52,6 +53,15 @@ export function formatReport(r: DailyReport): { subject: string; text: string } 
     `  À tester : ${n(r.backlog.check_pending)} · À rattacher : ${n(r.backlog.match_pending)} · Contact à chercher : ${
       n(r.backlog.contact_pending)
     }`,
+    ...(r.drafts
+      ? [
+        "",
+        "BROUILLONS",
+        `  Rédigés (24 h) : ${n(r.drafts.generated_24h)} · Échecs : ${n(r.drafts.failed_24h)} · À relire : ${
+          n(r.drafts.pending_review)
+        } · Validés, prêts à partir : ${n(r.drafts.ready)}`,
+      ]
+      : []),
     "",
     "TOTAUX",
     `  Domaines : ${n(r.totals.domains)} · Leads qualifiés en stock : ${n(r.totals.qualified)} · Emails envoyés : ${

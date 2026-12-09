@@ -17,6 +17,17 @@ begin
   raise exception 'ÉCHEC : [%] aurait dû être refusé (%)', p_sql, p_like;
 end $$;
 
+-- Corps de brouillon valide (mentionne la source des données, R4).
+create or replace function pg_temp.core() returns text language sql as $$
+  select 'Bonjour,' || E'\n\n' || 'Je vous écris car votre nom de domaine figure dans l''open data de l''Afnic et votre entreprise '
+      || 'dans le répertoire SIRENE de l''INSEE. ' || repeat('Texte de test. ', 12) || E'\n\n' || 'Réservez : https://cal.com/test'
+$$;
+
+-- Identité de l'expéditeur (R3) : sans elle, aucun brouillon n'est possible (testé en T16).
+update settings set sender_name = 'Prénom Nom', sender_siren = '999888777',
+  sender_address = '1 rue du Test, 75000 Paris', privacy_url = 'https://iofacto.fr/donnees-personnelles',
+  cta_url = 'https://cal.com/iofacto/visio';
+
 -- Jeu de données
 insert into domains (domain, source, registered_at, site_status) values
   ('ok-sarl.fr',      'test', current_date, 'no_site'),
@@ -57,8 +68,8 @@ select pg_temp.expect_error($$update leads set contact_email='Contact@ok-sarl.fr
 -- T4 : R11 — pas de passage à ready sans validation humaine du brouillon
 update leads set status='pending_review' where domain='ok-sarl.fr';
 select pg_temp.expect_error($$update leads set status='ready' where domain='ok-sarl.fr'$$, 'R11');
-insert into drafts (lead_id, subject, body_html, body_text)
-  select id, 's', '<p>x</p>', 'x' from leads where domain='ok-sarl.fr';
+insert into drafts (lead_id, subject, body_html, body_text, body_core)
+  select id, 'Sujet de test', '', '', pg_temp.core() from leads where domain='ok-sarl.fr';
 select pg_temp.expect_error($$update leads set status='ready' where domain='ok-sarl.fr'$$, 'R11');
 update drafts set reviewed_at = now(), reviewed_by = gen_random_uuid();
 update leads set status='ready' where domain='ok-sarl.fr';
@@ -77,8 +88,8 @@ select pg_temp.expect_error($$update leads set status='sent' where domain='ok-sa
 insert into leads (domain, siren, company_name) values ('bloque.fr', '987654321', 'BLOQUE SAS');
 update leads set status='qualified', contact_email='contact@bloque.fr', contact_source='contact_mx' where domain='bloque.fr';
 update leads set status='pending_review' where domain='bloque.fr';
-insert into drafts (lead_id, subject, body_html, body_text, reviewed_at, reviewed_by)
-  select id, 's', 'x', 'x', now(), gen_random_uuid() from leads where domain='bloque.fr';
+insert into drafts (lead_id, subject, body_html, body_text, body_core, reviewed_at, reviewed_by)
+  select id, 'Sujet de test', '', '', pg_temp.core(), now(), gen_random_uuid() from leads where domain='bloque.fr';
 update leads set status='ready' where domain='bloque.fr';
 -- opposition reçue après validation, avec une casse différente
 select suppress('  CONTACT@Bloque.FR ', null, 'manual');
@@ -102,8 +113,8 @@ select pg_temp.expect_error($$update suppression_list set source='x'$$, 'R6');
 insert into leads (domain, siren, company_name) values ('double.fr', '111222333', 'DOUBLE SAS');
 update leads set status='qualified', contact_email='contact@double.fr', contact_source='contact_mx' where domain='double.fr';
 update leads set status='pending_review' where domain='double.fr';
-insert into drafts (lead_id, subject, body_html, body_text, reviewed_at, reviewed_by)
-  select id, 's', 'x', 'x', now(), gen_random_uuid() from leads where domain='double.fr';
+insert into drafts (lead_id, subject, body_html, body_text, body_core, reviewed_at, reviewed_by)
+  select id, 'Sujet de test', '', '', pg_temp.core(), now(), gen_random_uuid() from leads where domain='double.fr';
 update leads set status='ready' where domain='double.fr';
 select record_send(id, 'msg-3') from leads where domain='double.fr';
 do $$ begin
@@ -129,8 +140,8 @@ insert into domains (domain, source, registered_at, site_status) values ('cap.fr
 insert into leads (domain, siren, company_name) values ('cap.fr', '444555666', 'CAP SAS');
 update leads set status='qualified', contact_email='contact@cap.fr', contact_source='contact_mx' where domain='cap.fr';
 update leads set status='pending_review' where domain='cap.fr';
-insert into drafts (lead_id, subject, body_html, body_text, reviewed_at, reviewed_by)
-  select id, 's', 'x', 'x', now(), gen_random_uuid() from leads where domain='cap.fr';
+insert into drafts (lead_id, subject, body_html, body_text, body_core, reviewed_at, reviewed_by)
+  select id, 'Sujet de test', '', '', pg_temp.core(), now(), gen_random_uuid() from leads where domain='cap.fr';
 update leads set status='ready' where domain='cap.fr';
 select pg_temp.expect_error($$select record_send(id, 'msg-5') from leads where domain='cap.fr'$$, 'R12');
 update settings set daily_cap = 30;
@@ -233,5 +244,115 @@ do $$ begin
   if (select count(*) from leads) = 0 then raise exception 'l''admin doit voir les leads'; end if;
 end $$;
 reset role;
+
+-- ---------------------------------------------------------------------------
+-- T16 : phase 2 — brouillons (R3, R4, R5, R11)
+insert into domains (domain, source, registered_at, site_status) values
+  ('plombier.fr','test',current_date,'no_site'), ('salon.fr','test',current_date,'no_site'),
+  ('agence.fr','test',current_date,'no_site');
+insert into leads (domain, siren, company_name, naf_code) values
+  ('plombier.fr','100000001','PLOMBIER SARL','43.22A'),
+  ('salon.fr','100000002','SALON SAS','96.02A'),
+  ('agence.fr','100000003','AGENCE SAS','68.31Z');
+update leads set status='qualified', contact_email='contact@'||domain, contact_source='contact_mx'
+  where domain in ('plombier.fr','salon.fr','agence.fr');
+do $$ begin
+  -- libellé NAF renseigné automatiquement
+  if (select naf_label from leads where domain='salon.fr') <> 'Coiffure' then raise exception 'libellé NAF attendu'; end if;
+  -- offre : préfixe NAF le plus long
+  if (offer_for_naf('68.31Z')).naf_prefix <> '68.31Z' then raise exception 'offre agence attendue'; end if;
+  if (offer_for_naf('43.22A')).naf_prefix <> '43' then raise exception 'offre 43 attendue'; end if;
+  if (offer_for_naf('96.02A')).naf_prefix <> '96.02' then raise exception 'offre 96.02 attendue'; end if;
+  if (offer_for_naf('99.00Z')).naf_prefix <> '' then raise exception 'offre par défaut attendue'; end if;
+  if (offer_for_naf(null)).naf_prefix <> '' then raise exception 'offre par défaut attendue (null)'; end if;
+end $$;
+
+-- token de désinscription signé
+do $$ declare l uuid; t text; begin
+  select id into l from leads where domain='plombier.fr';
+  t := unsubscribe_token(l);
+  if t !~ '^[A-Za-z0-9_-]{43}$' then raise exception 'format de token inattendu: %', t; end if;
+  if verify_unsubscribe_token(t) is distinct from l then raise exception 'token valide refusé'; end if;
+  if verify_unsubscribe_token(overlay(t placing case when substr(t,40,1)='A' then 'B' else 'A' end from 40 for 1)) is not null
+    then raise exception 'token altéré accepté'; end if;
+  if verify_unsubscribe_token('x') is not null or verify_unsubscribe_token(null) is not null then raise exception 'token invalide accepté'; end if;
+  -- un token d'un autre lead ne vaut pas pour celui-ci
+  if verify_unsubscribe_token(unsubscribe_token((select id from leads where domain='salon.fr'))) = l then raise exception 'collision'; end if;
+end $$;
+
+-- réservation : plafond journalier de rédaction
+update settings set draft_daily_cap = 2;
+do $$ begin
+  if (select count(*) from claim_leads_for_draft(10)) <> 2 then raise exception 'claim brouillon : 2 attendus (plafond)'; end if;
+  if (select count(*) from claim_leads_for_draft(10)) <> 0 then raise exception 'bail : second claim vide attendu'; end if;
+end $$;
+update settings set draft_daily_cap = 40;
+
+-- le corps doit citer la source des données (R4)
+select pg_temp.expect_error($$select save_generated_draft(id, 'Sujet ok', repeat('Sans la source. ', 20), '{}') from leads where domain='plombier.fr'$$, 'drafts_source_sentence');
+-- pas d'en-tête injectable dans le sujet
+select pg_temp.expect_error($$select save_generated_draft(id, E'Sujet\nBcc: x@y.fr', pg_temp.core(), '{}') from leads where domain='plombier.fr'$$, 'drafts_subject_ok');
+
+-- identité de l'expéditeur incomplète : aucun brouillon (R3)
+update settings set sender_siren = null;
+select pg_temp.expect_error($$select save_generated_draft(id, 'Sujet ok', pg_temp.core(), '{}') from leads where domain='plombier.fr'$$, 'sender_siren');
+update settings set sender_siren = '999888777';
+
+select save_generated_draft(id, 'Site internet pour ' || domain, pg_temp.core() || E'\n\n<script>alert(1)</script>', '{"model":"test"}')
+  from leads where domain in ('plombier.fr','salon.fr','agence.fr');
+do $$ begin
+  if exists (select 1 from leads where domain in ('plombier.fr','salon.fr','agence.fr') and status <> 'pending_review')
+    then raise exception 'pending_review attendu'; end if;
+  if (select count(*) from audit_log where event = 'draft:generated') < 3 then raise exception 'audit draft:generated attendu'; end if;
+  if exists (select 1 from drafts where body_html like '%<script>%') then raise exception 'HTML non échappé'; end if;
+end $$;
+
+-- on ne peut pas retirer le pied de message en écrivant directement le rendu
+update drafts set body_text = 'rien', body_html = 'rien' where lead_id = (select id from leads where domain='salon.fr');
+
+-- 100 % des brouillons contiennent pied de message + lien de désinscription de LEUR lead
+do $$ declare r record; begin
+  for r in select d.*, l.domain from drafts d join leads l on l.id = d.lead_id loop
+    if not draft_is_compliant(r.lead_id) then raise exception 'brouillon non conforme : %', r.domain; end if;
+    if strpos(r.body_text, 'Ne plus recevoir de message') = 0 or strpos(r.body_text, 'IOfacto SASU · SIREN 999888777 · 1 rue du Test') = 0
+       or strpos(r.body_text, 'https://iofacto.fr/donnees-personnelles') = 0
+       or strpos(r.body_text, 'https://iofacto.fr/unsubscribe?t=' || unsubscribe_token(r.lead_id)) = 0
+       or strpos(r.body_html, 'https://iofacto.fr/unsubscribe?t=' || unsubscribe_token(r.lead_id)) = 0
+    then raise exception 'pied de message incomplet : %', r.domain; end if;
+  end loop;
+end $$;
+
+-- back-office : réservé aux admins
+select id as plombier_id from leads where domain='plombier.fr' \gset
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+select pg_temp.expect_error(format('select admin_approve_draft(%L)', :'plombier_id'), 'réservé aux administrateurs');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select admin_approve_draft(id) from leads where domain='plombier.fr';
+-- un brouillon validé n'est plus modifiable (preuve, R10)
+select pg_temp.expect_error($$select admin_update_draft(id, 'Autre sujet', pg_temp.core()) from leads where domain='plombier.fr'$$, 'relecture');
+select admin_unapprove_draft(id) from leads where domain='plombier.fr';
+-- modifier annule la validation (R11)
+select admin_update_draft(id, 'Sujet modifié', pg_temp.core() || ' Ajout.') from leads where domain='salon.fr';
+select admin_reject_lead(id, 'hors cible') from leads where domain='agence.fr';
+select admin_regenerate_draft(id) from leads where domain='salon.fr';
+reset role;
+do $$ begin
+  if (select status from leads where domain='plombier.fr') <> 'pending_review' then raise exception 'retour en relecture attendu'; end if;
+  if (select reviewed_at from drafts d join leads l on l.id=d.lead_id where l.domain='plombier.fr') is not null then raise exception 'validation non annulée'; end if;
+  if (select reject_reason from leads where domain='agence.fr') <> 'manual:hors cible' then raise exception 'rejet manuel attendu'; end if;
+  if (select status from leads where domain='salon.fr') <> 'qualified' then raise exception 'régénération : qualified attendu'; end if;
+  if (select subject from drafts d join leads l on l.id=d.lead_id where l.domain='salon.fr') <> 'Sujet modifié' then raise exception 'édition non enregistrée'; end if;
+end $$;
+-- un ready sans brouillon conforme est refusé, même avec auto_send
+update settings set auto_send_enabled = true;
+insert into domains (domain, source, registered_at, site_status) values ('nodraft.fr','test',current_date,'no_site');
+insert into leads (domain, siren, company_name) values ('nodraft.fr','100000004','NODRAFT SAS');
+update leads set status='qualified', contact_email='contact@nodraft.fr', contact_source='contact_mx' where domain='nodraft.fr';
+update leads set status='pending_review' where domain='nodraft.fr';
+select pg_temp.expect_error($$update leads set status='ready' where domain='nodraft.fr'$$, 'R3/R5');
+update settings set auto_send_enabled = false;
 
 select 'TOUS LES TESTS SQL SONT PASSÉS' as resultat;

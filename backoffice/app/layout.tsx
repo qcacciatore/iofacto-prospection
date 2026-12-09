@@ -13,8 +13,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <a href="/">Tableau de bord</a>
             <a href="/leads">Leads</a>
             <a href="/domains">Domaines</a>
+            <a href="/review">Relecture</a>
+            <a href="/settings">Réglages</a>
           </nav>
-          <span className="badge">Phase 1 · lecture seule</span>
+          <span className="badge">Phase 2 · relecture manuelle (R11)</span>
         </header>
         <main>{children}</main>
       </body>
