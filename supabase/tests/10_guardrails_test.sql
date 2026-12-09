@@ -312,7 +312,7 @@ update drafts set body_text = 'rien', body_html = 'rien' where lead_id = (select
 do $$ declare r record; begin
   for r in select d.*, l.domain from drafts d join leads l on l.id = d.lead_id loop
     if not draft_is_compliant(r.lead_id) then raise exception 'brouillon non conforme : %', r.domain; end if;
-    if strpos(r.body_text, 'Se désinscrire : ') = 0 or strpos(r.body_text, 'Vos données : ') = 0 or strpos(r.body_text, 'IOfacto SASU · SIREN 999888777 · 1 rue du Test') = 0
+    if strpos(r.body_text, 'Ne plus être contacté : ') = 0 or strpos(r.body_text, 'Vos données : ') = 0 or strpos(r.body_text, 'IOfacto SASU · SIREN 999888777 · 1 rue du Test') = 0
        or strpos(r.body_text, 'https://iofacto.fr/donnees-personnelles') = 0
        or strpos(r.body_text, 'https://iofacto.fr/unsubscribe?t=' || unsubscribe_token(r.lead_id)) = 0
        or strpos(r.body_html, 'https://iofacto.fr/unsubscribe?t=' || unsubscribe_token(r.lead_id)) = 0

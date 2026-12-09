@@ -23,6 +23,6 @@
       .then(function (r) { return r.json().then(function (b) { return r.ok && b.ok; }); })
       .then(function (ok) { show(ok ? "done" : "error"); })
       .catch(function () { show("error"); })
-      .finally(function () { btn.disabled = false; btn.textContent = "Confirmer ma désinscription"; });
+      .finally(function () { btn.disabled = false; btn.textContent = "Confirmer"; });
   });
 })();
