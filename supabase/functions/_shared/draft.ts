@@ -108,7 +108,7 @@ export function renderDraft(lead: DraftLead, llm: LlmDraft, offer: string, sende
       "et du répertoire SIRENE de l'INSEE.",
     llm.accroche,
     offer.trim(),
-    `Si le sujet vous intéresse, vous pouvez réserver un échange de 20 minutes en visio : ${sender.cta_url}`,
+    `Nos offres de création de site : ${sender.cta_url}`,
     "Ce message est unique : sans réponse de votre part, vous ne recevrez pas de relance.",
     [sender.sender_name.trim(), [sender.sender_title?.trim(), "IOfacto"].filter(Boolean).join(" · ")].join("\n"),
   ].join("\n\n");

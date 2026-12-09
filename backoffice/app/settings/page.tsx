@@ -28,8 +28,8 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <label>Raison sociale<input value={st?.sender_legal_name ?? ""} disabled /></label>
           <label>SIREN d&apos;IOfacto<input name="sender_siren" defaultValue={st?.sender_siren ?? ""} pattern="[0-9 ]{9,11}" /></label>
           <label>Adresse postale (facultative, sinon sur la page liée)<input name="sender_address" defaultValue={st?.sender_address ?? ""} /></label>
-          <label>Page « Mentions légales / Données personnelles » (https://…)<input name="privacy_url" type="url" defaultValue={st?.privacy_url ?? ""} /></label>
-          <label>Lien de prise de rendez-vous (Cal.com, https://…)<input name="cta_url" type="url" defaultValue={st?.cta_url ?? ""} /></label>
+          <label>Page « Vos données » : droits, source des données, mentions légales (https://…)<input name="privacy_url" type="url" defaultValue={st?.privacy_url ?? ""} /></label>
+          <label>Lien vers vos offres de sites (https://…)<input name="cta_url" type="url" defaultValue={st?.cta_url ?? ""} /></label>
           <label>Adresse de la page de désinscription<input name="unsubscribe_base_url" type="url" defaultValue={st?.unsubscribe_base_url ?? ""} /></label>
           <label>Brouillons rédigés par jour (max.)<input name="draft_daily_cap" type="number" min={0} max={300} defaultValue={st?.draft_daily_cap ?? 40} /></label>
           <div><button>Enregistrer</button></div>
