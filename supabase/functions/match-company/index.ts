@@ -19,6 +19,7 @@ Deno.serve(async (req) => {
     recentMonths: s.recent_company_months,
     excludeEiWithoutTradeName: s.exclude_ei_without_trade_name,
     excludeAssociations: s.exclude_associations,
+    keepEmployerAssociations: s.keep_employer_associations,
     excludeSci: s.exclude_sci,
     excludeRealEstate: s.exclude_real_estate,
   };

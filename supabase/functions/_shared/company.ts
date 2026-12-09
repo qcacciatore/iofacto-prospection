@@ -83,6 +83,8 @@ export interface ApiCompany {
   nature_juridique: string | null;
   statut_diffusion?: string | null;
   opposition_diffusion_commerciale?: boolean | null;
+  tranche_effectif_salarie?: string | null;
+  caractere_employeur?: string | null;
   siege: ApiEtablissement;
   matching_etablissements?: ApiEtablissement[] | null;
   complements?: {
@@ -99,6 +101,7 @@ export interface MatchSettings {
   recentMonths: number;
   excludeEiWithoutTradeName: boolean;
   excludeAssociations: boolean;
+  keepEmployerAssociations: boolean;
   excludeSci: boolean;
   excludeRealEstate: boolean;
 }
@@ -121,6 +124,15 @@ export type MatchOutcome =
 /** Catégorie juridique 92xx (association loi 1901 et assimilées) ou flag API. */
 export function isAssociation(c: ApiCompany): boolean {
   return c.complements?.est_association === true || /^92/.test(c.nature_juridique ?? "");
+}
+
+/**
+ * Structure employeuse : tranche d'effectif SIRENE renseignée et différente de
+ * « NN » (non employeur / inconnu) et « 00 » (0 salarié), ou caractère employeur « O ».
+ */
+export function hasEmployees(c: ApiCompany): boolean {
+  const t = c.tranche_effectif_salarie ?? "";
+  return c.caractere_employeur === "O" || (/^[0-9]{2}$/.test(t) && t !== "00");
 }
 
 /** Sociétés civiles immobilières : catégories juridiques 6540 à 6544. */
@@ -257,7 +269,9 @@ export function pickCompany(
   if (c.complements?.est_administration || c.complements?.collectivite_territoriale) {
     return { ok: false, reason: "public_entity", detail };
   }
-  if (s.excludeAssociations && isAssociation(c)) return { ok: false, reason: "association", detail };
+  if (s.excludeAssociations && isAssociation(c) && !(s.keepEmployerAssociations && hasEmployees(c))) {
+    return { ok: false, reason: "association", detail };
+  }
   if (s.excludeSci && isSci(c)) return { ok: false, reason: "sci", detail };
   if (s.excludeRealEstate && isRealEstate(c)) return { ok: false, reason: "immobilier", detail };
   if (isEntrepreneurIndividuel(c) && s.excludeEiWithoutTradeName && distinctTradeNames(c).length === 0) {

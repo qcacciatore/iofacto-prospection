@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { ApiCompany, distinctTradeNames, domainToQuery, MatchSettings, nameSimilarity, pickCompany } from "../_shared/company.ts";
 
-const S: MatchSettings = { threshold: 0.85, ambiguityMargin: 0.05, recentMonths: 12, excludeEiWithoutTradeName: true, excludeAssociations: true, excludeSci: true, excludeRealEstate: true };
+const S: MatchSettings = { threshold: 0.85, ambiguityMargin: 0.05, recentMonths: 12, excludeEiWithoutTradeName: true, excludeAssociations: true, keepEmployerAssociations: true, excludeSci: true, excludeRealEstate: true };
 const REF = new Date("2026-12-07T00:00:00Z");
 
 function co(p: Partial<ApiCompany> & { siren: string; nom_raison_sociale: string | null }): ApiCompany {
@@ -72,6 +72,16 @@ Deno.test("entreprise fermée, non diffusible, opposée, publique -> rejet", () 
   assertEquals(reason(co({ ...n, complements: { est_administration: true } })), "public_entity");
   assertEquals(reason(co({ ...n, nature_juridique: "9220" })), "association");
   assertEquals(reason(co({ ...n, complements: { est_association: true } })), "association");
+  // associations employeuses conservées ; sans salarié ou effectif inconnu : exclues
+  assertEquals(reason(co({ ...n, nature_juridique: "9220", tranche_effectif_salarie: "11" })), "ok");
+  assertEquals(reason(co({ ...n, nature_juridique: "9220", caractere_employeur: "O" })), "ok");
+  assertEquals(reason(co({ ...n, nature_juridique: "9220", tranche_effectif_salarie: "NN" })), "association");
+  assertEquals(reason(co({ ...n, nature_juridique: "9220", tranche_effectif_salarie: "00" })), "association");
+  assertEquals(
+    pickCompany("menuiserie-dupont.fr", [co({ ...n, nature_juridique: "9220", tranche_effectif_salarie: "11" })],
+      { ...S, keepEmployerAssociations: false }, REF).ok,
+    false,
+  );
   assertEquals(reason(co({ ...n, nature_juridique: "6540" })), "sci");
   assertEquals(reason(co({ ...n, nature_juridique: "5710" })), "ok");
   assertEquals(reason(co({ ...n, activite_principale: "68.10Z" })), "immobilier");
