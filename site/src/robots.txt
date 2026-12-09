@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /unsubscribe
+Sitemap: https://iofacto.fr/sitemap.xml

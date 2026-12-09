@@ -1,0 +1,15 @@
+{
+  "CAL_URL": "",
+  "CONTACT_EMAIL": "contact@iofacto.fr",
+  "SIEGE": "",
+  "PRESTATAIRE_ENVOI": "Brevo (Sendinblue SAS, France)",
+  "PRIX_ESSENTIEL": "690",
+  "PRIX_VITRINE": "1 290",
+  "PRIX_SUR_MESURE": "2 490",
+  "PRIX_MAINTENANCE": "29",
+  "DATE_MAJ": "",
+  "SUPABASE_ORIGIN": "https://xupgqryjoxvknravorwc.supabase.co",
+  "UNSUBSCRIBE_ENDPOINT": "https://xupgqryjoxvknravorwc.supabase.co/functions/v1/unsubscribe",
+  "TVA_INTRACOM": "",
+  "FRANCHISE_TVA": false
+}

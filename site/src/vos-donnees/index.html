@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+{{HEAD}}
+<title>Vos données — IOfacto</title>
+<meta name="description" content="Pourquoi IOfacto vous a écrit, d'où viennent vos coordonnées et comment exercer vos droits.">
+<link rel="canonical" href="https://iofacto.fr/vos-donnees/">
+</head>
+<body>
+{{HEADER}}
+<main class="wrap narrow prose">
+  <h1>Vos données</h1>
+  <p class="lead">Vous avez reçu un message d'IOfacto au sujet de votre nom de domaine ? Cette page explique pourquoi, d'où viennent vos coordonnées et comment ne plus jamais être contacté.</p>
+
+  <h2>Ne plus recevoir de message</h2>
+  <p>Le plus simple : cliquez sur <strong>« Se désinscrire »</strong> en bas du message reçu. L'effet est immédiat, sans connexion ni justification. Vous pouvez aussi écrire à <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>.</p>
+  <p>De toute façon, nous n'écrivons <strong>qu'une seule fois</strong> : sans réponse de votre part, il n'y a pas de relance. Nous ne suivons ni l'ouverture de nos messages ni les clics.</p>
+
+  <h2>Qui est responsable ?</h2>
+  <p><strong>IOFACTO SAS</strong>, société au capital de 100 €, immatriculée au RCS de Paris sous le numéro 933 136 376, dont le siège est situé {{SIEGE}}. Contact : <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>.</p>
+
+  <h2>Pourquoi nous vous avons écrit</h2>
+  <p>IOfacto conçoit des sites internet et des automatisations pour les entreprises. Nous contactons une seule fois des entreprises qui viennent d'enregistrer un nom de domaine en <strong>.fr</strong> et qui n'ont pas encore de site, pour leur présenter une offre adaptée à leur activité.</p>
+
+  <h2>D'où viennent vos coordonnées ?</h2>
+  <p>Uniquement de sources publiques :</p>
+  <ul>
+    <li>la <strong>liste des noms de domaine .fr enregistrés</strong>, publiée en données ouvertes par l'<strong>Afnic</strong>, l'organisme qui gère le .fr ;</li>
+    <li>le <strong>répertoire SIRENE</strong> de l'INSEE, consulté via l'API publique « Recherche d'entreprises » de l'État, pour vérifier que le domaine appartient à une entreprise immatriculée et connaître son secteur d'activité ;</li>
+    <li>l'<strong>adresse de contact générique</strong> du domaine (par exemple contact@votre-domaine.fr) lorsqu'une messagerie y est configurée, ou l'adresse publique du titulaire publiée par l'Afnic lorsqu'il s'agit d'une société.</li>
+  </ul>
+  <p>Nous ne devinons jamais d'adresses nominatives (prénom.nom@…) et ne collectons rien sur des sites tiers. Un robot (« IOfactoBot ») consulte une seule fois la page d'accueil de votre domaine pour savoir si un site est en ligne ; il n'y collecte aucune donnée personnelle.</p>
+
+  <h2>Quelles données ?</h2>
+  <p>Le nom de domaine et sa date d'enregistrement ; le SIREN, la dénomination ou le nom commercial, le code d'activité (NAF) et la date de création de l'entreprise ; l'adresse email professionnelle ; le contenu et la date du message envoyé. Pour un entrepreneur individuel, seul le nom commercial est conservé, jamais le nom de la personne.</p>
+
+  <h2>Sur quelle base ?</h2>
+  <p>Notre <strong>intérêt légitime</strong> à faire connaître nos services à des professionnels (article 6.1.f du RGPD), dans le cadre de l'article L.34-5 du Code des postes et des communications électroniques : le message est adressé à une adresse professionnelle et porte sur votre activité professionnelle.</p>
+
+  <h2>Combien de temps ?</h2>
+  <ul>
+    <li>Domaines et entreprises que nous n'avons pas contactés : supprimés au bout de <strong>30 jours</strong>.</li>
+    <li>Entreprises contactées : supprimées <strong>3 ans</strong> après le dernier échange.</li>
+    <li>Si vous vous désinscrivez, nous ne gardons qu'une <strong>empreinte chiffrée irréversible</strong> de votre adresse et de votre domaine, uniquement pour ne plus jamais vous écrire.</li>
+  </ul>
+
+  <h2>Qui y a accès ?</h2>
+  <p>Seul IOfacto. Nos prestataires techniques agissent uniquement sur nos instructions :</p>
+  <ul>
+    <li><strong>Supabase</strong> : hébergement de la base de données, dans l'Union européenne (Paris) ;</li>
+    <li><strong>{{PRESTATAIRE_ENVOI}}</strong> : envoi des emails ;</li>
+    <li><strong>Mistral AI</strong> (France) : aide à la rédaction du message ; ce service ne reçoit ni votre adresse email ni aucune donnée nominative, seulement le nom de domaine, la dénomination et le secteur d'activité de l'entreprise.</li>
+  </ul>
+  <p>Lorsqu'un prestataire relève d'un pays hors de l'Union européenne, les échanges sont encadrés par les garanties prévues par le RGPD (clauses contractuelles types de la Commission européenne). Vos données ne sont ni vendues ni cédées.</p>
+
+  <h2>Vos droits</h2>
+  <p>Vous pouvez à tout moment vous opposer à nos messages, accéder à vos données, les faire rectifier ou effacer, ou demander la limitation de leur traitement, en écrivant à <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>. Nous répondons sous un mois au plus.</p>
+  <p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la <strong>CNIL</strong> (<a href="https://www.cnil.fr/fr/plaintes" rel="noopener">cnil.fr</a>, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07).</p>
+
+  <h2>Ce site</h2>
+  <p>Ce site ne dépose aucun cookie et n'utilise aucun outil de mesure d'audience ni aucune police ou script externe. Notre hébergeur (OVH) conserve des journaux techniques de connexion pour la sécurité du service.</p>
+
+  <p class="updated">Dernière mise à jour : {{DATE_MAJ}}</p>
+</main>
+{{FOOTER}}
+</body>
+</html>

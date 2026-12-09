@@ -362,4 +362,29 @@ update leads set status='pending_review' where domain='nodraft.fr';
 select pg_temp.expect_error($$update leads set status='ready' where domain='nodraft.fr'$$, 'R3/R5');
 update settings set auto_send_enabled = false;
 
+-- T17 : désinscription par jeton (R5/R6)
+do $$
+declare l uuid; t text;
+begin
+  select id into l from leads where domain='plombier.fr';
+  t := unsubscribe_token(l);
+  if unsubscribe_by_token('faux', 'unsubscribe_link') <> 'invalid' then raise exception 'jeton faux accepté'; end if;
+  if unsubscribe_by_token(t, 'unsubscribe_link') <> 'ok' then raise exception 'désinscription refusée'; end if;
+  if (select status from leads where id=l) <> 'unsubscribed' then raise exception 'statut unsubscribed attendu'; end if;
+  if not is_suppressed('contact@plombier.fr', null) or not is_suppressed(null, 'plombier.fr') then raise exception 'opposition non enregistrée'; end if;
+  -- idempotent (double clic, ou en-tête one-click puis lien)
+  if unsubscribe_by_token(t, 'one_click') <> 'ok' then raise exception 'second appel refusé'; end if;
+  -- un lead rejeté reste rejeté mais son adresse est bloquée
+  select id into l from leads where domain='agence.fr';
+  if unsubscribe_by_token(unsubscribe_token(l), 'unsubscribe_link') <> 'ok' then raise exception 'rejeté : refus'; end if;
+  if (select status from leads where id=l) <> 'rejected' then raise exception 'rejeté : statut modifié'; end if;
+  if not is_suppressed(null, 'agence.fr') then raise exception 'rejeté : domaine non bloqué'; end if;
+  -- lead déjà purgé : réponse neutre
+  if unsubscribe_by_token(unsubscribe_token(gen_random_uuid()), 'unsubscribe_link') <> 'ok' then raise exception 'lead inconnu'; end if;
+  if (select count(*) from audit_log where event like 'unsubscribe%') < 4 then raise exception 'audit manquant'; end if;
+end $$;
+set role authenticated;
+select pg_temp.expect_error($$select unsubscribe_by_token('x','one_click')$$, 'permission denied');
+reset role;
+
 select 'TOUS LES TESTS SQL SONT PASSÉS' as resultat;

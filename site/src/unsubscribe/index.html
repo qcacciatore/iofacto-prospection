@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+{{HEAD}}
+<title>Se désinscrire — IOfacto</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+</head>
+<body>
+{{HEADER}}
+<main class="wrap">
+  <div class="panel">
+    <div class="card">
+      <h1 style="font-size:1.6rem">Se désinscrire</h1>
+
+      <div id="ask" hidden>
+        <p>Confirmez pour ne plus jamais recevoir de message d'IOfacto, ni à cette adresse ni sur ce nom de domaine.</p>
+        <button class="btn" id="confirm" type="button">Confirmer ma désinscription</button>
+      </div>
+
+      <p class="status ok" id="done" hidden role="status">C'est fait. Vous ne recevrez plus aucun message d'IOfacto.</p>
+      <p class="status err" id="error" hidden role="alert">La désinscription n'a pas pu être enregistrée. Réessayez dans un instant, ou écrivez à <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a> : nous vous retirons à la main.</p>
+      <p id="nolink" hidden>Ce lien est incomplet. Utilisez le lien « Se désinscrire » en bas du message reçu, ou écrivez à <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>.</p>
+
+      <noscript><p>Pour vous désinscrire sans JavaScript, écrivez à <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a> en répondant au message reçu.</p></noscript>
+      <p class="fine"><a href="/vos-donnees/">En savoir plus sur vos données</a></p>
+    </div>
+  </div>
+</main>
+{{FOOTER}}
+<script src="/assets/unsubscribe.js" data-endpoint="{{UNSUBSCRIBE_ENDPOINT}}" defer></script>
+</body>
+</html>
