@@ -17,9 +17,10 @@ du back-office (Réglages → Envoi) n'est pas coché : rien ne peut partir par 
 5. Revenir dans Brevo → **Authentifier** (la propagation DNS peut prendre jusqu'à quelques heures).
 
 ## 3. Boîte de réponse
-Le sous-domaine `contact.iofacto.fr` ne reçoit pas d'emails. Les réponses des prospects
-doivent arriver dans une vraie boîte : créer `quentin@iofacto.fr` (ou `contact@iofacto.fr`)
-dans l'offre email OVH, puis la renseigner comme **adresse de réponse** dans le back-office.
+Le sous-domaine `contact.iofacto.fr` ne reçoit pas d'emails. Les réponses arrivent dans la boîte
+existante de `iofacto.fr` (Outlook) : la renseigner comme **adresse de réponse** dans le back-office.
+Les emails de `iofacto.fr` (MX, SPF, DKIM, DMARC d'Outlook) ne sont **pas modifiés** : on n'ajoute que
+des entrées dont le sous-domaine se termine par `contact`.
 
 ## 4. Clé API
 1. Brevo → *SMTP & API* → *Clés API* → **Générer une clé** (nom : `iofacto-prospection`).
