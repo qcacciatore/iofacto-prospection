@@ -40,3 +40,5 @@ button.ghost { background:#fff; color:var(--accent); }
 .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; }
 form.offer { display:grid; grid-template-columns:90px 180px 1fr auto auto; gap:8px; align-items:center; }
 .pill.pending_review { background:#fffaeb; color:#b54708; } .pill.ready { background:#ecfdf3; color:var(--ok); }
+.inline { display:flex; align-items:center; gap:8px; } .inline input { width:auto; }
+label.check { display:flex; align-items:center; gap:8px; font-weight:600; } label.check input { width:auto; }

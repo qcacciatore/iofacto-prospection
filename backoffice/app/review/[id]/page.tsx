@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/supabase";
 import { NotAdmin } from "../../not-admin";
-import { approveDraft, regenerateDraft, rejectLead, saveDraft, unapproveDraft } from "../actions";
+import { approveDraft, regenerateDraft, rejectLead, saveDraft, sendTest, unapproveDraft } from "../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -77,6 +77,9 @@ export default async function ReviewOne({ params, searchParams }: {
       <div className="actions">
         {editable && d && (
           <form action={approveDraft}><input type="hidden" name="lead_id" value={l.id} /><button className="ok">Approuver</button></form>
+        )}
+        {d && (
+          <form action={sendTest} className="reject"><input type="hidden" name="lead_id" value={l.id} /><input name="to" type="email" placeholder="(facultatif) adresse mail-tester.com" pattern=".+@srv1\.mail-tester\.com" /><button className="ghost">M&apos;envoyer un test</button></form>
         )}
         {editable && (
           <form action={regenerateDraft}><input type="hidden" name="lead_id" value={l.id} /><button className="ghost">Régénérer</button></form>

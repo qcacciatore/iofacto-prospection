@@ -40,3 +40,22 @@ export async function regenerateDraft(f: FormData) {
   await call("admin_regenerate_draft", { p_lead_id: id(f) }, `/review/${id(f)}`);
   redirect(`/review?ok=${encodeURIComponent("Régénération demandée (prochain passage, sous 10 min)")}`);
 }
+
+// Envoi de test : uniquement à l'adresse de l'administrateur connecté (fonction send-test).
+export async function sendTest(f: FormData) {
+  const { sb, isAdmin } = await requireAdmin();
+  if (!isAdmin) redirect("/login");
+  const back = `/review/${id(f)}`;
+  const { data: { session } } = await sb.auth.getSession();
+  const { data, error } = await sb.functions.invoke("send-test", {
+    body: { lead_id: id(f), to: String(f.get("to") ?? "").trim() || undefined },
+    headers: session ? { Authorization: `Bearer ${session.access_token}` } : {},
+  });
+  if (error) {
+    let msg = error.message;
+    try { msg = (await (error as { context?: Response }).context?.json())?.error ?? msg; } catch { /* corps illisible */ }
+    redirect(`${back}?err=${encodeURIComponent("Test non envoyé : " + msg)}`);
+  }
+  const note = data?.list_unsubscribe_header === false ? " (sans en-tête List-Unsubscribe : Brevo l'a refusé)" : "";
+  redirect(`${back}?ok=${encodeURIComponent(`Test envoyé à ${data?.to}${note}`)}`);
+}

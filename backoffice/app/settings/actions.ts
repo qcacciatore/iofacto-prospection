@@ -34,3 +34,21 @@ export async function saveOffer(f: FormData) {
   revalidatePath("/settings");
   redirect(`/settings?${error ? "err=" + encodeURIComponent(error.message) : "ok=" + encodeURIComponent("Offre enregistrée")}#offres`);
 }
+
+export async function saveSending(f: FormData) {
+  const { sb, isAdmin } = await requireAdmin();
+  if (!isAdmin) redirect("/login");
+  const minutes = (k: string) => (s(f, k) ? Math.round(Number(s(f, k)) * 60) : null);
+  const { error } = await sb.rpc("admin_update_send_settings", {
+    p_sending_enabled: f.get("sending_enabled") === "on",
+    p_sender_email: s(f, "sender_email"),
+    p_reply_to_email: s(f, "reply_to_email"),
+    p_daily_cap: Number(s(f, "daily_cap")) || null,
+    p_min_interval: minutes("min_interval_min"),
+    p_max_interval: minutes("max_interval_min"),
+    p_window_start: s(f, "send_window_start") || null,
+    p_window_end: s(f, "send_window_end") || null,
+  });
+  revalidatePath("/settings");
+  redirect(`/settings?${error ? "err=" + encodeURIComponent(error.message) : "ok=" + encodeURIComponent("Réglages d'envoi enregistrés")}#envoi`);
+}

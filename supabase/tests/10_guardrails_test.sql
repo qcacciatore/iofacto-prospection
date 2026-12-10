@@ -387,4 +387,88 @@ set role authenticated;
 select pg_temp.expect_error($$select unsubscribe_by_token('x','one_click')$$, 'permission denied');
 reset role;
 
+-- T18 : phase 3 — envoi (R6, R7, R11, R12)
+-- fenêtre : lundi-vendredi 9h-17h30, heure de Paris
+do $$ begin
+  if not send_window_open('2026-12-09 10:00 Europe/Paris') then raise exception 'mercredi 10h : ouvert attendu'; end if;
+  if send_window_open('2026-12-09 08:59 Europe/Paris') then raise exception '8h59 : fermé attendu'; end if;
+  if send_window_open('2026-12-09 17:30 Europe/Paris') then raise exception '17h30 : fermé attendu'; end if;
+  if send_window_open('2026-12-12 10:00 Europe/Paris') then raise exception 'samedi : fermé attendu'; end if;
+end $$;
+-- pour la suite, la fenêtre est toujours ouverte (les tests tournent à toute heure)
+create or replace function public.send_window_open(p_at timestamptz) returns boolean language sql as $$ select true $$;
+
+insert into domains (domain, source, registered_at, site_status) values
+  ('envoi1.fr','test',current_date,'no_site'), ('envoi2.fr','test',current_date,'no_site');
+insert into leads (domain, siren, company_name, naf_code) values
+  ('envoi1.fr','100000011','ENVOI UN SAS','43.22A'), ('envoi2.fr','100000012','ENVOI DEUX SAS','56.10A');
+update leads set status='qualified', contact_email='contact@'||domain, contact_source='contact_mx' where domain like 'envoi_.fr';
+select save_generated_draft(id, 'Site internet pour ' || domain, pg_temp.core(), '{}') from leads where domain like 'envoi_.fr' order by domain;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select admin_approve_draft(id) from leads where domain = 'envoi1.fr';
+select admin_approve_draft(id) from leads where domain = 'envoi2.fr';
+reset role;
+update settings set daily_cap = 100, next_send_at = null, sender_email = null, sending_enabled = false;
+-- les leads prêts des tests précédents sont mis de côté
+update leads set status = 'rejected', reject_reason = 'test' where status = 'ready' and domain not like 'envoi_.fr';
+
+do $$ declare r record; begin
+  if (select status from leads where domain='envoi1.fr') <> 'ready' then raise exception 'ready attendu'; end if;
+  -- désactivé par défaut : rien ne part
+  if exists (select 1 from claim_lead_for_send()) then raise exception 'envoi désactivé : rien attendu'; end if;
+  update settings set sending_enabled = true;
+  if exists (select 1 from claim_lead_for_send()) then raise exception 'sans adresse d''expédition : rien attendu'; end if;
+  update settings set sender_email = 'quentin@contact.iofacto.fr';
+  select * into r from claim_lead_for_send();
+  if r.domain <> 'envoi1.fr' then raise exception 'envoi1 attendu (validé en premier), reçu %', r.domain; end if;
+  if r.unsubscribe_token is distinct from unsubscribe_token(r.id) or strpos(r.body_text, r.unsubscribe_token) = 0
+    then raise exception 'jeton de désinscription incohérent'; end if;
+  -- espacement : pas de second envoi avant next_send_at
+  if (select next_send_at from settings) < now() + interval '900 seconds' - interval '5 seconds' then raise exception 'espacement attendu'; end if;
+  if exists (select 1 from claim_lead_for_send()) then raise exception 'espacement : rien attendu'; end if;
+  update settings set next_send_at = null;
+  -- un lead déjà réservé n'est pas repris
+  select * into r from claim_lead_for_send();
+  if r.domain <> 'envoi2.fr' then raise exception 'envoi2 attendu, reçu %', r.domain; end if;
+  perform release_lead_for_send(r.id, 'brevo 503', true);
+  if (select send_attempts from leads where id = r.id) <> 0 then raise exception 'tentative rendue attendue'; end if;
+  -- envoi enregistré
+  perform record_send((select id from leads where domain='envoi1.fr'), 'msg-envoi1');
+  if (select status from leads where domain='envoi1.fr') <> 'sent' then raise exception 'sent attendu'; end if;
+  -- plafond (R12) : envois du jour + envois en cours
+  update settings set next_send_at = null, daily_cap = (select count(*) from sends where sent_at >= date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris');
+  if exists (select 1 from claim_lead_for_send()) then raise exception 'plafond : rien attendu'; end if;
+  update settings set daily_cap = 100;
+  -- R6 : opposition survenue après validation -> lead écarté, rien n'est envoyé
+  perform suppress('contact@envoi2.fr', null, 'manual');
+  if exists (select 1 from claim_lead_for_send()) then raise exception 'opposition : rien attendu'; end if;
+  if (select reject_reason from leads where domain='envoi2.fr') <> 'opposition' then raise exception 'rejet opposition attendu'; end if;
+  -- échec ambigu (message peut-être parti) : jamais retenté
+  perform release_lead_for_send((select id from leads where domain='envoi1.fr'), 'x', false, true);
+end $$;
+
+-- R7 : un second envoi sur le même domaine est impossible
+select pg_temp.expect_error($$select record_send((select id from leads where domain='envoi1.fr'), 'msg-bis')$$, 'ready');
+
+-- événements Brevo : ouvertures ignorées, rebond -> adresse bloquée, plainte -> adresse + domaine + unsubscribed
+do $$ begin
+  if record_provider_event('opened', 'contact@envoi1.fr', 'msg-envoi1', null) <> 'ignored' then raise exception 'opened ignoré attendu'; end if;
+  if record_provider_event('hardBounce', 'Contact@Envoi1.fr', 'msg-envoi1', 'user unknown') <> 'hard_bounce' then raise exception 'hard_bounce attendu'; end if;
+  if not is_suppressed('contact@envoi1.fr', null) then raise exception 'rebond : adresse non bloquée'; end if;
+  if is_suppressed(null, 'envoi1.fr') then raise exception 'rebond : le domaine ne doit pas être bloqué'; end if;
+  if record_provider_event('spam', null, 'msg-envoi1', null) <> 'complaint' then raise exception 'complaint attendu'; end if;
+  if not is_suppressed(null, 'envoi1.fr') then raise exception 'plainte : domaine non bloqué'; end if;
+  if (select status from leads where domain='envoi1.fr') <> 'unsubscribed' then raise exception 'plainte : unsubscribed attendu'; end if;
+  if not exists (select 1 from audit_log where event = 'provider:complaint') then raise exception 'audit plainte attendu'; end if;
+end $$;
+
+-- droits : ni les utilisateurs connectés ni les non-admins
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+select pg_temp.expect_error($$select claim_lead_for_send()$$, 'permission denied');
+select pg_temp.expect_error($$select record_provider_event('spam','a@b.fr',null,null)$$, 'permission denied');
+select pg_temp.expect_error($$select admin_update_send_settings(true, 'a@b.fr', null, 5, null, null, null, null)$$, 'réservé aux administrateurs');
+reset role;
+
 select 'TOUS LES TESTS SQL SONT PASSÉS' as resultat;

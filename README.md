@@ -54,3 +54,16 @@ Secrets à créer dans Supabase (Edge Functions → Secrets) :
 - **Back-office** : `/review` (à relire / validés), `/review/<id>` (modifier l'objet et le corps, approuver, rejeter avec raison, régénérer, repasser en relecture), `/settings` (identité de l'expéditeur, offres par secteur). Toutes les actions passent par des RPC qui revérifient le rôle admin.
 
 Secret à créer (Dashboard → Edge Functions → Secrets) : `MISTRAL_API_KEY`.
+
+## Phase 3 — envoi (Brevo)
+
+- `send-emails` (pg_cron toutes les 2 min) : au plus **un** message par passage, jours ouvrés 9h–17h30 (heure de Paris),
+  délai aléatoire 15–45 min entre deux envois, plafond 10/jour (R12), interrupteur **désactivé par défaut**.
+  Réservation et contrôles en base (`claim_lead_for_send`) : brouillon validé et conforme, opposition revérifiée (R6),
+  un seul envoi par domaine (R7). Un envoi dont l'issue est incertaine n'est jamais retenté.
+- `send-test` : test d'un brouillon vers l'administrateur connecté (ou une adresse mail-tester.com), lien d'opposition neutralisé.
+- `brevo-webhook` : rebond → adresse bloquée ; plainte / désinscription → adresse + domaine bloqués.
+- `unsubscribe` : lien « Ne plus être contacté » (page iofacto.fr) et désinscription en un clic (RFC 8058).
+- R8 adapté : Brevo ne permet pas de couper le suivi des ouvertures/clics hors offre Enterprise ; ces mesures ne sont
+  ni récupérées ni utilisées (seuls rebonds/plaintes/désinscriptions sont traités), et la page « Vos données » le dit.
+- Mise en place pas à pas : `docs/04-mise-en-place-envoi.md`.

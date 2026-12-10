@@ -13,7 +13,7 @@ Contact pour toute question sur vos données : **[donnees@iofacto.fr]**.
 ### Pourquoi vous avez reçu un message de notre part
 IOfacto accompagne les entreprises dans l'automatisation de leurs processus, l'IA et la création de sites web. Nous contactons **une seule fois** des entreprises qui viennent d'enregistrer un nom de domaine en .fr et qui n'ont pas encore de site, pour leur présenter une offre adaptée à leur activité.
 
-Nous ne relançons pas, et nous ne suivons ni l'ouverture de nos emails ni les clics.
+Nous ne relançons pas. Notre prestataire d'envoi (Brevo) peut mesurer ouvertures et clics : nous n'utilisons pas ces mesures.
 
 ### D'où viennent les données ?
 Nous utilisons uniquement des données publiques :
