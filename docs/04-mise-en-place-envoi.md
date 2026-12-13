@@ -37,7 +37,7 @@ des entrées dont le sous-domaine se termine par `studio`.
      (inutile de cocher Ouvert / Cliqué : ils sont ignorés).
 
 ## 6. Réglages du back-office (Réglages → Envoi)
-- Adresse d'expédition : `quentin.cacciatore@studio.iofacto.com`
+- Adresse d'expédition : `qcacciatore@studio.iofacto.com`
 - Adresse de réponse : `quentin@iofacto.com`
 - 10 envois/jour, 9:00 → 17:30, délai 15 → 45 min (valeurs par défaut)
 - **Ne pas cocher** « Activer l'envoi » avant les tests.
