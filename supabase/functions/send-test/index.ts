@@ -1,9 +1,10 @@
-// Envoi de TEST d'un brouillon, depuis le back-office. Le message part uniquement à
+// Envoi de TEST d'un brouillon, depuis le back-office (JWT admin) ou depuis la base
+// (en-tête x-cron-secret, appel interne via pg_net ; destinataire = l'administrateur). Le message part uniquement à
 // l'adresse de l'administrateur connecté ou à une adresse mail-tester.com (jamais au prospect), objet préfixé [TEST],
 // lien « Ne plus être contacté » neutralisé (il ne doit pas désinscrire le prospect).
 // Rien n'est enregistré dans sends ; le lead ne change pas de statut.
 import { SendError, sendEmail } from "../_shared/brevo.ts";
-import { audit, json, serviceClient } from "../_shared/supabase.ts";
+import { audit, authorizeCron, json, serviceClient } from "../_shared/supabase.ts";
 
 const MAX_TESTS_PER_DAY = 20;
 const MAIL_TESTER = /^[a-z0-9._-]+@srv1\.mail-tester\.com$/;
@@ -14,10 +15,20 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
   const db = serviceClient();
 
-  const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const { data: u, error: uErr } = await db.auth.getUser(jwt);
-  if (uErr || !u?.user) return json({ error: "non connecté" }, 401);
-  const { data: admin } = await db.from("admin_users").select("email").eq("user_id", u.user.id).maybeSingle();
+  let admin: { user_id: string; email: string } | null = null;
+  if (req.headers.has("x-cron-secret")) {
+    // Appel interne : seul le secret du Vault l'autorise ; le test part au premier administrateur.
+    const denied = await authorizeCron(req, db);
+    if (denied) return denied;
+    const { data } = await db.from("admin_users").select("user_id, email").order("created_at").limit(1).maybeSingle();
+    admin = data;
+  } else {
+    const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const { data: u, error: uErr } = await db.auth.getUser(jwt);
+    if (uErr || !u?.user) return json({ error: "non connecté" }, 401);
+    const { data } = await db.from("admin_users").select("user_id, email").eq("user_id", u.user.id).maybeSingle();
+    admin = data;
+  }
   if (!admin?.email) return json({ error: "réservé aux administrateurs" }, 403);
 
   const apiKey = Deno.env.get("BREVO_API_KEY");
@@ -58,7 +69,7 @@ Deno.serve(async (req) => {
       unsubscribeUrl: `${Deno.env.get("SUPABASE_URL")}/functions/v1/unsubscribe?t=${neutral}`,
       idempotencyKey: crypto.randomUUID(),
     }, { apiKey });
-    await audit(db, "send:test", { message_id: r.messageId, list_unsubscribe_header: r.listUnsubscribeHeader, by: u.user.id },
+    await audit(db, "send:test", { message_id: r.messageId, list_unsubscribe_header: r.listUnsubscribeHeader, by: admin.user_id },
       { lead_id: leadId });
     return json({ ok: true, to: recipient, list_unsubscribe_header: r.listUnsubscribeHeader });
   } catch (e) {
