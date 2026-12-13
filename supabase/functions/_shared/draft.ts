@@ -31,7 +31,8 @@ Le destinataire est une entreprise récemment créée qui vient d'enregistrer un
 Règles impératives pour "accroche" :
 - vouvoiement, ton sobre et factuel, pas de flatterie ni de superlatifs, pas de point d'exclamation ;
 - 400 caractères maximum, une seule ligne, sans "Bonjour" ni formule de politesse ni signature ;
-- parle de l'activité de l'entreprise et de ce qu'un site pourrait concrètement apporter à ses clients ;
+- parle de ce qu'un site pourrait concrètement apporter à l'entreprise et à ses clients, en restant général sur son métier ;
+- l'activité NAF est indicative et souvent imprécise ou dépassée : sers-t'en seulement pour situer le grand domaine (bâtiment, restauration, conseil, commerce…), sans reprendre son libellé ni citer une spécialité précise (ex. écrire « vos chantiers » ou « vos travaux » plutôt que « vos travaux de plâtrerie ») ;
 - n'invente aucun fait (chiffre, ville, ancienneté, avis client) absent des données ;
 - aucune adresse email, aucun lien, aucun numéro de téléphone, aucune mention légale, aucune mention de désinscription ou de données personnelles : ces éléments sont ajoutés automatiquement ailleurs.
 
