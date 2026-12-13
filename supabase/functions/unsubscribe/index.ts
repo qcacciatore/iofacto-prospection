@@ -1,15 +1,15 @@
 // Désinscription (R5/R6). Fonction publique (verify_jwt = false) : la sécurité
 // repose sur le jeton signé (HMAC, clé dans Vault) vérifié en base.
 //
-//  * POST JSON {"t": "..."}            : bouton de la page iofacto.fr/unsubscribe
+//  * POST JSON {"t": "..."}            : bouton de la page iofacto.com/unsubscribe
 //  * POST ?t=... (List-Unsubscribe=One-Click, RFC 8058) : désinscription en un clic
 //    depuis Gmail / Outlook, déclenchée par l'en-tête List-Unsubscribe-Post.
 //  * GET ?t=...                       : ne modifie rien (les antivirus de messagerie
 //    ouvrent les liens) ; redirige vers la page de confirmation du site.
 import { serviceClient } from "../_shared/supabase.ts";
 
-const SITE = "https://iofacto.fr";
-const ALLOWED_ORIGINS = new Set([SITE, "https://www.iofacto.fr"]);
+const SITE = "https://iofacto.com";
+const ALLOWED_ORIGINS = new Set([SITE, "https://www.iofacto.com"]);
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
 function cors(req: Request): Record<string, string> {

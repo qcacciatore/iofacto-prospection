@@ -7,7 +7,7 @@ ErrorDocument 404 /404.html
   # HTTPS obligatoire, adresse canonique sans www
   RewriteCond %{HTTPS} !=on [OR]
   RewriteCond %{HTTP_HOST} ^www\. [NC]
-  RewriteRule ^ https://iofacto.fr%{REQUEST_URI} [R=301,L,NE]
+  RewriteRule ^ https://iofacto.com%{REQUEST_URI} [R=301,L,NE]
   # Lien des emails : /unsubscribe?t=... sert la page sans redirection
   RewriteRule ^unsubscribe$ /unsubscribe/index.html [L]
 </IfModule>

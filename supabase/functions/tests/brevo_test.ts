@@ -4,10 +4,10 @@ import { BREVO_URL, buildPayload, classify, type OutgoingEmail, SendError, sendE
 const msg: OutgoingEmail = {
   to: "contact@exemple.fr",
   senderName: "Quentin Cacciatore",
-  senderEmail: "quentin@studio.iofacto.fr",
-  replyTo: "quentin@iofacto.fr",
+  senderEmail: "quentin@studio.iofacto.com",
+  replyTo: "quentin@iofacto.com",
   subject: "Un site internet pour exemple.fr ?",
-  text: "Bonjour,\n\nTexte.\n-- \nNe plus être contacté : https://iofacto.fr/unsubscribe?t=abc",
+  text: "Bonjour,\n\nTexte.\n-- \nNe plus être contacté : https://iofacto.com/unsubscribe?t=abc",
   htmlFragment: "<div><p>Bonjour,</p></div>",
   unsubscribeUrl: "https://x.supabase.co/functions/v1/unsubscribe?t=abc",
   idempotencyKey: "11111111-1111-1111-1111-111111111111",
@@ -15,9 +15,9 @@ const msg: OutgoingEmail = {
 
 Deno.test("payload : texte + HTML, réponse, en-têtes de désinscription, pas de nom destinataire", () => {
   const p = buildPayload(msg) as any;
-  assertEquals(p.sender, { name: "Quentin Cacciatore", email: "quentin@studio.iofacto.fr" });
+  assertEquals(p.sender, { name: "Quentin Cacciatore", email: "quentin@studio.iofacto.com" });
   assertEquals(p.to, [{ email: "contact@exemple.fr", contactPixelTrackingConsent: false }]);
-  assertEquals(p.replyTo.email, "quentin@iofacto.fr");
+  assertEquals(p.replyTo.email, "quentin@iofacto.com");
   assertEquals(p.textContent, msg.text);
   assert(p.htmlContent.startsWith("<!doctype html>") && p.htmlContent.includes("<p>Bonjour,</p>"));
   assertEquals(p.headers["List-Unsubscribe"], "<https://x.supabase.co/functions/v1/unsubscribe?t=abc>");

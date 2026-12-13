@@ -1,4 +1,4 @@
-# Données personnelles — BROUILLON de la page iofacto.fr/donnees-personnelles
+# Données personnelles — BROUILLON de la page iofacto.com/donnees-personnelles
 
 > Brouillon à relire. Les champs `[…]` sont à compléter. Cette page est citée dans le pied de chaque email (R3) et dans le User-Agent du robot de vérification.
 
@@ -8,7 +8,7 @@
 
 ### Qui sommes-nous ?
 Le responsable du traitement est **IOfacto SASU**, société au capital de [·] €, immatriculée sous le SIREN [·········], dont le siège est situé [adresse].
-Contact pour toute question sur vos données : **[donnees@iofacto.fr]**.
+Contact pour toute question sur vos données : **[donnees@iofacto.com]**.
 
 ### Pourquoi vous avez reçu un message de notre part
 IOfacto accompagne les entreprises dans l'automatisation de leurs processus, l'IA et la création de sites web. Nous contactons **une seule fois** des entreprises qui viennent d'enregistrer un nom de domaine en .fr et qui n'ont pas encore de site, pour leur présenter une offre adaptée à leur activité.
@@ -39,8 +39,8 @@ Seule l'équipe d'IOfacto. Nos prestataires techniques n'agissent que sur nos in
 
 ### Vos droits
 Vous pouvez à tout moment :
-- **vous opposer** à recevoir nos messages : lien « Ne plus recevoir de messages » en bas de chaque email (effet immédiat, sans connexion) ou simple email à [donnees@iofacto.fr] ;
-- accéder à vos données, les faire rectifier ou effacer, ou demander la limitation du traitement : écrivez à [donnees@iofacto.fr].
+- **vous opposer** à recevoir nos messages : lien « Ne plus recevoir de messages » en bas de chaque email (effet immédiat, sans connexion) ou simple email à [donnees@iofacto.com] ;
+- accéder à vos données, les faire rectifier ou effacer, ou demander la limitation du traitement : écrivez à [donnees@iofacto.com].
 
 Nous répondons sous un mois au plus. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la **CNIL** (www.cnil.fr, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07).
 

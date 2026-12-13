@@ -1,4 +1,4 @@
-# Mise en place de l'envoi (Brevo, sous-domaine `studio.iofacto.fr`)
+# Mise en place de l'envoi (Brevo, sous-domaine `studio.iofacto.com`)
 
 Tout le code est en place et déployé. L'envoi reste **désactivé** tant que l'interrupteur
 du back-office (Réglages → Envoi) n'est pas coché : rien ne peut partir par accident.
@@ -8,18 +8,18 @@ du back-office (Réglages → Envoi) n'est pas coché : rien ne peut partir par 
 2. Accepter le DPA (contrat de sous-traitance RGPD) dans les paramètres du compte.
 
 ## 2. Authentifier le sous-domaine
-1. Brevo → *Expéditeurs, domaines et IP dédiées* → *Domaines* → **Ajouter un domaine** : `studio.iofacto.fr`.
+1. Brevo → *Expéditeurs, domaines et IP dédiées* → *Domaines* → **Ajouter un domaine** : `studio.iofacto.com`.
 2. Brevo affiche 3 ou 4 enregistrements DNS (code Brevo, DKIM, éventuellement SPF/DMARC).
-3. OVH → Noms de domaine → iofacto.fr → **Zone DNS** → *Ajouter une entrée* : recopier chaque
+3. OVH → Noms de domaine → iofacto.com → **Zone DNS** → *Ajouter une entrée* : recopier chaque
    enregistrement **tel que Brevo l'indique** (sous-domaine `studio`).
 4. Ajouter aussi le DMARC du sous-domaine si Brevo ne le fournit pas :
-   - type `TXT`, sous-domaine `_dmarc.studio`, valeur `v=DMARC1; p=none; rua=mailto:contact@iofacto.fr`
+   - type `TXT`, sous-domaine `_dmarc.studio`, valeur `v=DMARC1; p=none; rua=mailto:contact@iofacto.com`
 5. Revenir dans Brevo → **Authentifier** (la propagation DNS peut prendre jusqu'à quelques heures).
 
 ## 3. Boîte de réponse
-Le sous-domaine `studio.iofacto.fr` ne reçoit pas d'emails. Les réponses arrivent dans la boîte
-existante de `iofacto.fr` (Outlook) : la renseigner comme **adresse de réponse** dans le back-office.
-Les emails de `iofacto.fr` (MX, SPF, DKIM, DMARC d'Outlook) ne sont **pas modifiés** : on n'ajoute que
+Le sous-domaine `studio.iofacto.com` ne reçoit pas d'emails. Les réponses arrivent dans la boîte
+existante de `iofacto.com` (Outlook) : la renseigner comme **adresse de réponse** dans le back-office.
+Les emails de `iofacto.com` (MX, SPF, DKIM, DMARC d'Outlook) ne sont **pas modifiés** : on n'ajoute que
 des entrées dont le sous-domaine se termine par `studio`.
 
 ## 4. Clé API
@@ -37,8 +37,8 @@ des entrées dont le sous-domaine se termine par `studio`.
      (inutile de cocher Ouvert / Cliqué : ils sont ignorés).
 
 ## 6. Réglages du back-office (Réglages → Envoi)
-- Adresse d'expédition : `quentin@studio.iofacto.fr`
-- Adresse de réponse : `quentin@iofacto.fr`
+- Adresse d'expédition : `quentin@studio.iofacto.com`
+- Adresse de réponse : `quentin@iofacto.com`
 - 10 envois/jour, 9:00 → 17:30, délai 15 → 45 min (valeurs par défaut)
 - **Ne pas cocher** « Activer l'envoi » avant les tests.
 

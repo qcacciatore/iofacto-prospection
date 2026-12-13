@@ -36,7 +36,7 @@ Deno.test("configuration d'envoi", () => {
   assertEquals(mailConfigFromEnv(env({ ALERT_EMAIL_TO: "a@b.fr", RESEND_API_KEY: "k" }))?.provider, "resend");
   assertEquals(mailConfigFromEnv(env({ ALERT_EMAIL_TO: "a@b.fr", BREVO_API_KEY: "k" })), null); // Brevo : expéditeur obligatoire
   assertEquals(
-    mailConfigFromEnv(env({ ALERT_EMAIL_TO: "a@b.fr", BREVO_API_KEY: "k", ALERT_EMAIL_FROM: "X <x@iofacto.fr>" }))?.provider,
+    mailConfigFromEnv(env({ ALERT_EMAIL_TO: "a@b.fr", BREVO_API_KEY: "k", ALERT_EMAIL_FROM: "X <x@iofacto.com>" }))?.provider,
     "brevo",
   );
 });
@@ -44,7 +44,7 @@ Deno.test("configuration d'envoi", () => {
 Deno.test("envoi Brevo : format de la requête", async () => {
   let body: any, url = "";
   await sendMail(
-    { provider: "brevo", apiKey: "k", to: "a@b.fr", from: "IOfacto <x@iofacto.fr>" },
+    { provider: "brevo", apiKey: "k", to: "a@b.fr", from: "IOfacto <x@iofacto.com>" },
     "s",
     "t",
     (u, init) => {
@@ -54,6 +54,6 @@ Deno.test("envoi Brevo : format de la requête", async () => {
     },
   );
   assertEquals(url, "https://api.brevo.com/v3/smtp/email");
-  assertEquals(body.sender, { name: "IOfacto", email: "x@iofacto.fr" });
+  assertEquals(body.sender, { name: "IOfacto", email: "x@iofacto.com" });
   assertEquals(body.to, [{ email: "a@b.fr" }]);
 });

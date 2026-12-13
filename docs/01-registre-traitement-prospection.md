@@ -7,7 +7,7 @@
 
 | Rubrique | Contenu |
 |---|---|
-| **Responsable de traitement** | IOfacto SASU, SIREN [·········], [adresse du siège]. Représentant : [nom, fonction]. Contact : [adresse email dédiée, ex. donnees@iofacto.fr] |
+| **Responsable de traitement** | IOfacto SASU, SIREN [·········], [adresse du siège]. Représentant : [nom, fonction]. Contact : [adresse email dédiée, ex. donnees@iofacto.com] |
 | **DPO** | Non désigné (non obligatoire : art. 37 RGPD). Référent : [nom] |
 | **Date de création / mise à jour de la fiche** | [JJ/MM/AAAA] |
 

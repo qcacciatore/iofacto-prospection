@@ -63,7 +63,7 @@ Secret à créer (Dashboard → Edge Functions → Secrets) : `MISTRAL_API_KEY`.
   un seul envoi par domaine (R7). Un envoi dont l'issue est incertaine n'est jamais retenté.
 - `send-test` : test d'un brouillon vers l'administrateur connecté (ou une adresse mail-tester.com), lien d'opposition neutralisé.
 - `brevo-webhook` : rebond → adresse bloquée ; plainte / désinscription → adresse + domaine bloqués.
-- `unsubscribe` : lien « Ne plus être contacté » (page iofacto.fr) et désinscription en un clic (RFC 8058).
+- `unsubscribe` : lien « Ne plus être contacté » (page iofacto.com) et désinscription en un clic (RFC 8058).
 - R8 adapté : Brevo ne permet pas de couper le suivi des ouvertures/clics hors offre Enterprise ; ces mesures ne sont
   ni récupérées ni utilisées (seuls rebonds/plaintes/désinscriptions sont traités), et la page « Vos données » le dit.
 - Mise en place pas à pas : `docs/04-mise-en-place-envoi.md`.

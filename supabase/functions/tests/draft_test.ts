@@ -9,7 +9,7 @@ const lead = {
   naf_label: "Travaux d'installation d'eau et de gaz en tous locaux",
   company_created_at: "2026-10-02",
 };
-const sender = { sender_name: "Prénom Nom", sender_url: "https://iofacto.fr/sites", cta_url: "https://cal.com/iofacto/visio" };
+const sender = { sender_name: "Prénom Nom", sender_url: "https://iofacto.com/sites", cta_url: "https://cal.com/iofacto/visio" };
 const good = {
   secteur: "plomberie",
   accroche: "Pour une entreprise de plomberie qui démarre, un site clair permet aux particuliers de votre secteur de vous trouver et de demander un devis sans attendre un rappel.",
@@ -31,7 +31,7 @@ const bad: [string, string][] = [
   ["x".repeat(401), "> 400"],
   ["Trop court.", "trop courte"],
   ["Visitez https://exemple.fr pour voir ce que nous faisons pour les plombiers de la région.", "lien"],
-  ["Écrivez-nous à contact@iofacto.fr pour en savoir plus sur nos sites pour artisans plombiers.", "email"],
+  ["Écrivez-nous à contact@iofacto.com pour en savoir plus sur nos sites pour artisans plombiers.", "email"],
   ["Appelez le 06 12 34 56 78 pour discuter de votre futur site internet de plombier.", "téléphone"],
   ["Tu pourrais attirer plus de clients avec un site qui présente ton activité de plombier.", "tutoiement"],
   ["Pour vous désinscrire, répondez STOP ; un site vous aiderait à présenter votre activité.", "réservée"],
@@ -75,7 +75,7 @@ Deno.test("template : pas de mention de la source dans le corps, accroche, offre
   assertStringIncludes(core, "réserver un échange de 20 minutes en visio : https://cal.com/iofacto/visio");
   assertStringIncludes(core, "pas de relance");
   assert(core.startsWith("Bonjour,"));
-  assert(core.endsWith("Prénom Nom\nIOfacto · https://iofacto.fr/sites"));
+  assert(core.endsWith("Prénom Nom\nIOfacto · https://iofacto.com/sites"));
   assert(core.length >= 200 && core.length <= 4000);
   // le pied de message et le lien de désinscription sont ajoutés par la base, pas ici
   assertFalse(/unsubscribe|SIREN \d/.test(core));

@@ -1,5 +1,5 @@
 export const USER_AGENT =
-  "IOfactoBot/1.0 (+https://iofacto.fr/donnees-personnelles; verification de mise en ligne de nouveaux domaines)";
+  "IOfactoBot/1.0 (+https://iofacto.com/vos-donnees/; verification de mise en ligne de nouveaux domaines)";
 
 export type FetchFn = (input: string | URL, init?: RequestInit) => Promise<Response>;
 

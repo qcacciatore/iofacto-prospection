@@ -25,7 +25,7 @@ $$;
 
 -- Identité de l'expéditeur (R3) : sans elle, aucun brouillon n'est possible (testé en T16).
 update settings set sender_name = 'Prénom Nom', sender_siren = '999888777',
-  sender_address = '1 rue du Test, 75000 Paris', privacy_url = 'https://iofacto.fr/donnees-personnelles',
+  sender_address = '1 rue du Test, 75000 Paris', privacy_url = 'https://iofacto.com/donnees-personnelles',
   cta_url = 'https://cal.com/iofacto/visio';
 
 -- Jeu de données
@@ -313,9 +313,9 @@ do $$ declare r record; begin
   for r in select d.*, l.domain from drafts d join leads l on l.id = d.lead_id loop
     if not draft_is_compliant(r.lead_id) then raise exception 'brouillon non conforme : %', r.domain; end if;
     if strpos(r.body_text, 'Ne plus être contacté : ') = 0 or strpos(r.body_text, 'Vos données : ') = 0 or strpos(r.body_text, 'IOfacto SASU · SIREN 999888777 · 1 rue du Test') = 0
-       or strpos(r.body_text, 'https://iofacto.fr/donnees-personnelles') = 0
-       or strpos(r.body_text, 'https://iofacto.fr/unsubscribe?t=' || unsubscribe_token(r.lead_id)) = 0
-       or strpos(r.body_html, 'https://iofacto.fr/unsubscribe?t=' || unsubscribe_token(r.lead_id)) = 0
+       or strpos(r.body_text, 'https://iofacto.com/donnees-personnelles') = 0
+       or strpos(r.body_text, 'https://iofacto.com/unsubscribe?t=' || unsubscribe_token(r.lead_id)) = 0
+       or strpos(r.body_html, 'https://iofacto.com/unsubscribe?t=' || unsubscribe_token(r.lead_id)) = 0
     then raise exception 'pied de message incomplet : %', r.domain; end if;
   end loop;
 end $$;
@@ -419,7 +419,7 @@ do $$ declare r record; begin
   if exists (select 1 from claim_lead_for_send()) then raise exception 'envoi désactivé : rien attendu'; end if;
   update settings set sending_enabled = true;
   if exists (select 1 from claim_lead_for_send()) then raise exception 'sans adresse d''expédition : rien attendu'; end if;
-  update settings set sender_email = 'quentin@studio.iofacto.fr';
+  update settings set sender_email = 'quentin@studio.iofacto.com';
   select * into r from claim_lead_for_send();
   if r.domain <> 'envoi1.fr' then raise exception 'envoi1 attendu (validé en premier), reçu %', r.domain; end if;
   if r.unsubscribe_token is distinct from unsubscribe_token(r.id) or strpos(r.body_text, r.unsubscribe_token) = 0

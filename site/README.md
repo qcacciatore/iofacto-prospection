@@ -1,4 +1,4 @@
-# Site iofacto.fr
+# Site iofacto.com
 
 Site statique (HTML + CSS, aucun cookie, aucun script tiers) hébergé sur OVH.
 
@@ -25,10 +25,10 @@ Le résultat est dans `site/dist/`.
 
 ## Mettre en ligne sur OVH (hébergement web)
 
-1. Espace client OVH → Hébergements → iofacto.fr → **FTP-SSH** : noter le serveur, l'identifiant, définir un mot de passe.
+1. Espace client OVH → Hébergements → iofacto.com → **FTP-SSH** : noter le serveur, l'identifiant, définir un mot de passe.
 2. Avec FileZilla (ou `lftp`), envoyer **tout le contenu** de `site/dist/` dans le dossier `www/`, y compris le fichier caché `.htaccess`.
-3. Hébergements → iofacto.fr → **Multisite** : vérifier que `iofacto.fr` et `www.iofacto.fr` pointent sur `www/` avec **SSL activé** (certificat Let's Encrypt gratuit).
-4. Tester : `https://iofacto.fr`, `https://www.iofacto.fr` (doit rediriger), `https://iofacto.fr/unsubscribe` (message « lien incomplet »).
+3. Hébergements → iofacto.com → **Multisite** : vérifier que `iofacto.com` et `www.iofacto.com` pointent sur `www/` avec **SSL activé** (certificat Let's Encrypt gratuit).
+4. Tester : `https://iofacto.com`, `https://www.iofacto.com` (doit rediriger), `https://iofacto.com/unsubscribe` (message « lien incomplet »).
 
 Exemple en ligne de commande :
 

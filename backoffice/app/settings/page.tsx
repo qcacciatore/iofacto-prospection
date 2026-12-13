@@ -46,7 +46,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           {st?.next_send_at && <span className="muted"> · prochain envoi possible après {new Date(st.next_send_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}</span>}
         </p>
         <form action={saveSending} className="grid2">
-          <label>Adresse d&apos;expédition (sous-domaine authentifié dans Brevo)<input name="sender_email" type="email" defaultValue={st?.sender_email ?? ""} placeholder="quentin@studio.iofacto.fr" /></label>
+          <label>Adresse d&apos;expédition (sous-domaine authentifié dans Brevo)<input name="sender_email" type="email" defaultValue={st?.sender_email ?? ""} placeholder="quentin@studio.iofacto.com" /></label>
           <label>Adresse de réponse (où arrivent les réponses)<input name="reply_to_email" type="email" defaultValue={st?.reply_to_email ?? ""} placeholder="vide = adresse d'expédition" /></label>
           <label>Envois par jour (max.)<input name="daily_cap" type="number" min={0} max={200} defaultValue={st?.daily_cap ?? 10} /></label>
           <label>Plage horaire (heure de Paris)
