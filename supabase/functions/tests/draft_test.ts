@@ -9,7 +9,7 @@ const lead = {
   naf_label: "Travaux d'installation d'eau et de gaz en tous locaux",
   company_created_at: "2026-10-02",
 };
-const sender = { sender_name: "Prénom Nom", sender_url: "https://iofacto.com/sites", cta_url: "https://cal.com/iofacto/visio" };
+const sender = { sender_name: "Prénom Nom", sender_url: "https://iofacto.com/sites" };
 const good = {
   secteur: "plomberie",
   accroche: "Pour une entreprise de plomberie qui démarre, un site clair permet aux particuliers de votre secteur de vous trouver et de demander un devis sans attendre un rappel.",
@@ -72,7 +72,7 @@ Deno.test("template : pas de mention de la source dans le corps, accroche, offre
   assertFalse(/afnic|sirene/i.test(core));
   assertStringIncludes(core, good.accroche);
   assertStringIncludes(core, "Offre plomberie");
-  assertStringIncludes(core, "réserver un échange de 20 minutes en visio : https://cal.com/iofacto/visio");
+  assertStringIncludes(core, "répondez simplement à ce message et je vous propose un créneau");
   assertStringIncludes(core, "pas de relance");
   assert(core.startsWith("Bonjour,"));
   assert(core.endsWith("Prénom Nom\nIOfacto · https://iofacto.com/sites"));

@@ -20,7 +20,6 @@ export interface LlmDraft {
 export interface Sender {
   sender_name: string;
   sender_url?: string | null;
-  cta_url: string;
 }
 
 export const ACCROCHE_MAX = 400;
@@ -106,7 +105,7 @@ export function renderDraft(lead: DraftLead, llm: LlmDraft, offer: string, sende
     `Je vous contacte au sujet du nom de domaine ${lead.domain}, enregistré récemment par ${company} et qui n'affiche pas encore de site.`,
     llm.accroche,
     offer.trim(),
-    `Si le sujet vous intéresse, vous pouvez réserver un échange de 20 minutes en visio : ${sender.cta_url}`,
+    "Si le sujet vous intéresse, répondez simplement à ce message et je vous propose un créneau pour en parler.",
     "Ce message est unique : sans réponse de votre part, vous ne recevrez pas de relance.",
     [sender.sender_name.trim(), ["IOfacto", sender.sender_url?.trim()].filter(Boolean).join(" · ")].join("\n"),
   ].join("\n\n");

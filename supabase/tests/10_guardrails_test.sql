@@ -25,8 +25,7 @@ $$;
 
 -- Identité de l'expéditeur (R3) : sans elle, aucun brouillon n'est possible (testé en T16).
 update settings set sender_name = 'Prénom Nom', sender_siren = '999888777',
-  sender_address = '1 rue du Test, 75000 Paris', privacy_url = 'https://iofacto.com/donnees-personnelles',
-  cta_url = 'https://cal.com/iofacto/visio';
+  sender_address = '1 rue du Test, 75000 Paris', privacy_url = 'https://iofacto.com/donnees-personnelles';
 
 -- Jeu de données
 insert into domains (domain, source, registered_at, site_status) values
