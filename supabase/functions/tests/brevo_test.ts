@@ -4,7 +4,7 @@ import { BREVO_URL, buildPayload, classify, type OutgoingEmail, SendError, sendE
 const msg: OutgoingEmail = {
   to: "contact@exemple.fr",
   senderName: "Quentin Cacciatore",
-  senderEmail: "quentin@studio.iofacto.com",
+  senderEmail: "quentin.cacciatore@studio.iofacto.com",
   replyTo: "quentin@iofacto.com",
   subject: "Un site internet pour exemple.fr ?",
   text: "Bonjour,\n\nTexte.\n-- \nNe plus être contacté : https://iofacto.com/unsubscribe?t=abc",
@@ -15,7 +15,7 @@ const msg: OutgoingEmail = {
 
 Deno.test("payload : texte + HTML, réponse, en-têtes de désinscription, pas de nom destinataire", () => {
   const p = buildPayload(msg) as any;
-  assertEquals(p.sender, { name: "Quentin Cacciatore", email: "quentin@studio.iofacto.com" });
+  assertEquals(p.sender, { name: "Quentin Cacciatore", email: "quentin.cacciatore@studio.iofacto.com" });
   assertEquals(p.to, [{ email: "contact@exemple.fr", contactPixelTrackingConsent: false }]);
   assertEquals(p.replyTo.email, "quentin@iofacto.com");
   assertEquals(p.textContent, msg.text);

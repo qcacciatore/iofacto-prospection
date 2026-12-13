@@ -419,7 +419,7 @@ do $$ declare r record; begin
   if exists (select 1 from claim_lead_for_send()) then raise exception 'envoi désactivé : rien attendu'; end if;
   update settings set sending_enabled = true;
   if exists (select 1 from claim_lead_for_send()) then raise exception 'sans adresse d''expédition : rien attendu'; end if;
-  update settings set sender_email = 'quentin@studio.iofacto.com';
+  update settings set sender_email = 'quentin.cacciatore@studio.iofacto.com';
   select * into r from claim_lead_for_send();
   if r.domain <> 'envoi1.fr' then raise exception 'envoi1 attendu (validé en premier), reçu %', r.domain; end if;
   if r.unsubscribe_token is distinct from unsubscribe_token(r.id) or strpos(r.body_text, r.unsubscribe_token) = 0
